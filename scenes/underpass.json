@@ -1,0 +1,47 @@
+{
+  "seconds": 10,
+  "boxes": [
+    {"name": "tiled wall", "at": [-2.6, 10], "size": [0.4, 28, 3], "color": "light"},
+    {"name": "right wall", "at": [4.6, 10], "size": [0.4, 28, 3], "color": "dark", "cut": true},
+    {"name": "end wall", "at": [1, 22.5], "size": [6.8, 0.4, 3], "color": "dark"},
+    {"name": "ceiling", "at": [1, 10], "size": [7.6, 28, 0.3], "z": 3, "color": "dark", "cut": true},
+    {"name": "gutter", "at": [-2.1, 9], "size": [0.6, 16, 0.1], "color": "dark"},
+    {"name": "floor line", "at": [-0.9, 8], "size": [0.28, 17, 0.012], "color": "light"},
+    {"name": "pillar", "at": [3.4, 8.6], "size": [0.7, 0.7, 3], "copies": 3, "step": [0, 3.4], "color": "dark"},
+    {"name": "stair 1", "at": [1.5, 17.0], "size": [4, 0.45, 0.3], "color": "dark"},
+    {"name": "stair 2", "at": [1.5, 17.45], "size": [4, 0.45, 0.6], "color": "dark"},
+    {"name": "stair 3", "at": [1.5, 17.9], "size": [4, 0.45, 0.9], "color": "dark"},
+    {"name": "stair 4", "at": [1.5, 18.35], "size": [4, 0.45, 1.2], "color": "dark"},
+    {"name": "stair 5", "at": [1.5, 18.8], "size": [4, 0.45, 1.5], "color": "dark"},
+    {"name": "stair 6", "at": [1.5, 19.25], "size": [4, 0.45, 1.8], "color": "dark"},
+    {"name": "stair 7", "at": [1.5, 19.7], "size": [4, 0.45, 2.1], "color": "dark"},
+    {"name": "stair 8", "at": [1.5, 20.15], "size": [4, 0.45, 2.4], "color": "dark"},
+    {"name": "stair 9", "at": [1.5, 20.6], "size": [4, 0.45, 2.7], "color": "dark"},
+    {"name": "tube 1", "at": [0, 3.2], "size": [1.4, 0.16, 0.09], "z": 2.91, "color": "lamp", "flicker": [[1.4, 1.5], [1.62, 1.7], [5.6, 6.1], [9.0, 9.08]]},
+    {"name": "tube 2", "at": [0, 5.7], "size": [1.4, 0.16, 0.09], "z": 2.91, "color": "lamp", "flicker": [[3.5, 3.58], [5.7, 6.0]]},
+    {"name": "tube 3", "at": [0, 8.2], "size": [1.4, 0.16, 0.09], "z": 2.91, "color": "lamp", "flicker": [[1.5, 1.62], [5.75, 5.98]]},
+    {"name": "tube 4", "at": [0, 10.7], "size": [1.4, 0.16, 0.09], "z": 2.91, "color": "lamp", "flicker": [[2.6, 2.7], [2.8, 2.9], [3.0, 3.4], [5.6, 6.2]]},
+    {"name": "tube 5", "at": [0, 13.2], "size": [1.4, 0.16, 0.09], "z": 2.91, "color": "lamp", "flicker": [[4.4, 4.5], [5.8, 6.1]]},
+    {"name": "tube 6", "at": [0, 15.7], "size": [1.4, 0.16, 0.09], "z": 2.91, "color": "lamp", "flicker": [[0.6, 0.7], [0.8, 1.3], [5.6, 6.3]]}
+  ],
+  "people": [
+    {"at": [0.1, 5.4], "look": [-3, 4.6], "look_up": 35, "figure": true, "arms": [6.3, 8.4], "turn": [6.1, 8.4, 62], "hero": true}
+  ],
+  "camera": {"lens": 29, "zoom_to": 35, "handheld": 0.6, "start": {"at": [1.5, -1, 1.45], "aim": [-0.95, 6, 1.65]}, "end": {"at": [1.4, -0.5, 1.45], "aim": [-0.5, 6, 1.5]}},
+  "overview": {"at": [11, -6, 10], "aim": [0.3, 8, 0.5]},
+  "story": {
+    "place": "an empty old pedestrian underpass at night. The wall is covered with big grey stone tiles, some are dirty and some do not match. Worn stone floor, slightly wet",
+    "light": "only the fluorescent tubes on the ceiling give light. They are sick green, everything is tinted deep green, corners fall into black. Soft glow around each tube, a light haze in the air, long green reflections on the floor. 35 mm night film, visible grain",
+    "hero": "a man about 25 years old with short dark curly hair, a dark brown zip jacket, loose dark blue trousers and black and white sneakers",
+    "others": "nobody",
+    "means": {
+        "long wall on the left": "stone tiles with large loose black spray-paint lines, abstract, no letters",
+        "white bars on the ceiling": "old fluorescent tubes. When a bar turns dark, that tube is off and its part of the underpass gets dark",
+        "light stripe on the floor": "a worn yellow guide line for blind people",
+        "dark steps at the end": "stairs that lead up into the dark",
+        "dark posts on the right": "square stone pillars"
+    },
+    "action": "a very slow zoom towards the man. He stands still, seen from the side, and looks up at the tubes. He only breathes and moves his fingers a little. Single tubes flicker with a buzz. At about 5.6 seconds all tubes fail and it is nearly black for half a second. The light comes back, and from second 6.1 to 8.4 he slowly turns his chest towards the lens and opens both arms wide to the sides, palms up, face still up to the light. He stays like that until the end.",
+    "sound": "electric buzz and clicks of the tubes, water drops, a deep far rumble of traffic above."
+}
+}

@@ -1,0 +1,37 @@
+{
+  "seconds": 6,
+  "boxes": [
+    { "name": "north houses", "at": [-12, 13], "size": [5.6, 4, 9], "copies": 5, "step": [6, 0], "color": "dark" },
+    { "name": "west houses", "at": [-15, -5], "size": [4, 5.6, 8], "copies": 3, "step": [0, 6], "color": "dark" },
+    { "name": "east houses", "at": [15, -5], "size": [4, 5.6, 8], "copies": 3, "step": [0, 6], "color": "dark" },
+    { "name": "fountain base", "at": [0, 4.5], "size": [4, 4, 0.6] },
+    { "name": "fountain column", "at": [0, 4.5], "size": [0.7, 0.7, 2.4], "z": 0.6, "color": "red" },
+    { "name": "bench", "at": [-5, 3], "size": [1.8, 0.5, 0.45], "copies": 2, "step": [10, 0] }
+  ],
+  "people": [
+    { "at": [0, 0], "look": [0, -5], "hero": true },
+    { "at": [-3.2, 1.2], "look": [-6, 0] },
+    { "at": [-3.9, 0.6], "look": [-6, 0] },
+    { "at": [3.6, 1.8], "look": [0, 4.5] },
+    { "at": [5.6, -0.8], "look": [9, 0] },
+    { "at": [-6.5, 5.6], "look": [0, 4.5] },
+    { "at": [2.9, 7.2], "look": [6, 9] },
+    { "at": [7.4, 5], "look": [3, 0] }
+  ],
+  "camera": { "lens": 26, "start": { "at": [0.3, -1.9, 1.6], "aim": [0, 0, 1.55] }, "end": { "at": [1.5, -9.5, 8.5], "aim": [0, 1.5, 0.8] } },
+  "overview": { "at": [19, -21, 15], "aim": [0, 0.5, 1.5] },
+  "story": {
+    "place": "the main square of a Czech town just after sunrise, long shadows",
+    "light": "low golden sun from the right, thin morning mist, 26 mm lens, fine film grain",
+    "hero": "a street musician with a guitar case",
+    "others": "people on their way to work",
+    "means": {
+      "tall dark blocks": "old houses around the square",
+      "wide low box": "a stone fountain",
+      "red column": "a red stone column in the middle of the fountain",
+      "low long boxes": "benches"
+    },
+    "action": "the camera starts at the face and rises back until the whole square is in the picture. The hero stays still, the others live their morning.",
+    "sound": "fountain, steps, one bicycle."
+  }
+}

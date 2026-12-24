@@ -1,0 +1,35 @@
+{
+  "seconds": 5,
+  "boxes": [
+    { "name": "back wall", "at": [0, 4.6], "size": [9, 0.2, 3.2] },
+    { "name": "oven", "at": [-2.4, 4.0], "size": [1.6, 0.9, 1.9], "color": "dark" },
+    { "name": "bread shelf", "at": [1.8, 4.2], "size": [3.0, 0.5, 2.2] },
+    { "name": "counter", "at": [0, 1.6], "size": [5.0, 0.7, 1.0] },
+    { "name": "scales", "at": [1.3, 1.6], "size": [0.4, 0.35, 0.3], "z": 1.0, "color": "red" },
+    { "name": "bread", "at": [-1.9, 1.6], "size": [0.32, 0.45, 0.16], "z": 1.0, "copies": 3, "step": [0.42, 0] },
+    { "name": "door post", "at": [-1.3, -3.0], "size": [0.2, 0.2, 2.6], "color": "dark", "copies": 2, "step": [2.6, 0] }
+  ],
+  "people": [
+    { "at": [0.1, 2.8], "look": [0, -3], "hero": true },
+    { "at": [-1.9, 0.5], "look": [-1.9, 3] },
+    { "at": [2.7, 0.2], "look": [1.2, 2.5] }
+  ],
+  "camera": { "lens": 30, "start": { "at": [0, -5.2, 1.7], "aim": [0.05, 2.8, 1.3] }, "end": { "at": [0.05, 0.6, 1.55], "aim": [0.1, 2.8, 1.5] } },
+  "overview": { "at": [9.5, -8.5, 7.5], "aim": [0, 0.3, 0.8] },
+  "story": {
+    "place": "a small Czech village bakery early in the morning, wooden shelves, flour on the counter",
+    "light": "low sun from the window on the left, one warm lamp above the counter, 30 mm lens, fine film grain",
+    "hero": "the baker behind the counter",
+    "others": "two customers in autumn coats",
+    "means": {
+      "dark box at the back": "an old deck oven",
+      "wide box at the back": "shelves full of bread",
+      "long low box": "a worn wooden counter",
+      "red box": "red kitchen scales",
+      "small boxes on the counter": "fresh loaves",
+      "dark posts": "the open front door the camera goes through"
+    },
+    "action": "the camera goes in through the door and over the counter. The baker looks up and smiles at the end.",
+    "sound": "door bell, paper bags, quiet morning street."
+  }
+}

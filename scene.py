@@ -1,0 +1,175 @@
+"""Scene maths and checks. No Blender needed here, so the tests run anywhere."""
+import json
+import math
+
+PERSON_H, PERSON_R, SIT_H = 1.75, 0.24, 0.92
+EPS = 0.005
+
+
+def load(path):
+    with open(path, encoding="utf8") as f:
+        return json.load(f)
+
+
+def solids(scene, t=0):
+    """Every solid thing at time t (0..1) as (name, low corner, high corner, colour, kind). `copies` + `step` make a row of the same box."""
+    out = []
+    for b in scene["boxes"]:
+        (x, y), (w, d, h), z = b["at"], b["size"], b.get("z", 0)
+        mx, my = b.get("move", [0, 0])
+        x, y = x + mx * t, y + my * t
+        for i in range(b.get("copies", 1)):
+            sx, sy = b.get("step", [0, 0])
+            cx, cy = x + i * sx, y + i * sy
+            name = b["name"] + (f" {i + 1}" if b.get("copies", 1) > 1 else "")
+            out.append((name, (cx - w / 2, cy - d / 2, z), (cx + w / 2, cy + d / 2, z + h), b.get("color", "grey"), "box"))
+    for i, p in enumerate(scene["people"]):
+        x, y = (a + m * t for a, m in zip(p["at"], p.get("move", [0, 0])))
+        name = "hero" if p.get("hero") else f"person {i + 1}"
+        z = p.get("z", 0)
+        out.append((name, (x - PERSON_R, y - PERSON_R, z), (x + PERSON_R, y + PERSON_R, z + (SIT_H if p.get("sit") else PERSON_H)), "yellow" if p.get("hero") else "light", "person"))
+    return out
+
+
+def ease(t):
+    """0..1 with a soft start and a soft stop."""
+    return t * t * t * (t * (6 * t - 15) + 10)
+
+
+def through(keys, sec):
+    """Smooth way through points [second, at, aim]. No stop at the points in the middle."""
+    i = max(n for n, k in enumerate(keys[:-1]) if k[0] <= sec or n == 0)
+    a, b = keys[i], keys[i + 1]
+    before, after = keys[max(i - 1, 0)], keys[min(i + 2, len(keys) - 1)]
+    d = b[0] - a[0]
+    u = (sec - a[0]) / d
+    out = []
+    for part in (1, 2):
+        spot = []
+        for k in range(3):
+            p, q = a[part][k], b[part][k]
+            m = (q - before[part][k]) / (b[0] - before[0]) * d
+            n = (after[part][k] - p) / (after[0] - a[0]) * d
+            spot.append((2 * u**3 - 3 * u**2 + 1) * p + (u**3 - 2 * u**2 + u) * m + (3 * u**2 - 2 * u**3) * q + (u**3 - u**2) * n)
+        out.append(tuple(spot))
+    return tuple(out)
+
+
+def camera_at(cam, t):
+    """Camera position and aim point at time t (0..1)."""
+    if "path" in cam:
+        return through(cam["path"], t * cam["path"][-1][0])
+    k = t if cam.get("steady") else ease(t)
+    mix = lambda a, b: tuple(p + (q - p) * k for p, q in zip(a, b))
+    if "orbit" in cam:
+        o = cam["orbit"]
+        a = math.radians(o["from"] + (o["to"] - o["from"]) * k)
+        cx, cy, cz = o["center"]
+        return (cx + o["radius"] * math.cos(a), cy + o["radius"] * math.sin(a), o["height"]), (cx, cy, cz)
+    s, e = cam["start"], cam["end"]
+    return mix(s["at"], e["at"]), mix(s["aim"], e["aim"])
+
+
+def lens_at(cam, t, seconds=1):
+    """`zoom_to` changes the lens from `lens` during the shot. `zoom_at` is [start, end] in seconds for a quick zoom."""
+    a, b = cam.get("zoom_at", [0, seconds])
+    return cam["lens"] + (cam.get("zoom_to", cam["lens"]) - cam["lens"]) * ease(min(max((t * seconds - a) / (b - a), 0), 1))
+
+
+def lamp_on(b, sec):
+    """`flicker` is a list of [off, on] times in seconds."""
+    return not any(off <= sec < on for off, on in b.get("flicker", []))
+
+
+def turn_at(p, sec):
+    """How many degrees a person has turned. `turn` is [start, end, degrees], plus is to the person's left."""
+    if "turn" not in p:
+        return 0
+    a, b, deg = p["turn"]
+    return deg * ease(min(max((sec - a) / (b - a), 0), 1))
+
+
+def arms_at(p, sec):
+    """Angle of the arms: about 6 degrees down at the sides, 88 wide open. `arms` is [start, end] in seconds."""
+    if "arms" not in p:
+        return 6
+    a, b = p["arms"]
+    return 6 + 82 * ease(min(max((sec - a) / (b - a), 0), 1))
+
+
+def shake(sec, seed):
+    """Slow drift of a hand, about -1..1. Always the same for the same seed."""
+    return sum(w * math.sin(2 * math.pi * hz * sec + seed * (3 + 2 * i)) for i, (hz, w) in enumerate(((0.37, 0.55), (0.83, 0.3), (1.9, 0.15))))
+
+
+def frames(scene):
+    cam, fps = scene["camera"], scene.get("fps", 24)
+    n, hand = round(scene["seconds"] * fps), cam.get("handheld", 0)
+    out, before = [], None
+    for i in range(n):
+        pos, target = camera_at(cam, i / (n - 1))
+        here, speed = pos, math.dist(pos, before) * fps if before else 0
+        before = here
+        step = cam.get("walk", 0) * min(speed / 0.6, 1) * abs(math.sin(math.pi * 1.7 * i / fps))  # 1.7 steps in a second
+        pos = (pos[0], pos[1], pos[2] + 0.035 * step)
+        target = (target[0], target[1], target[2] + 0.02 * step)
+        far = math.dist(pos, target)
+        pos = tuple(p + hand * 0.03 * shake(i / fps, k + 1) for k, p in enumerate(pos))
+        target = tuple(a + hand * 0.008 * far * shake(i / fps, k + 5) for k, a in enumerate(target))
+        out.append((pos, target))
+    return out
+
+
+def in_view(pos, aim, point, lens, aspect, sensor=36):
+    """Is the point inside the picture? Same maths as a Blender camera with a 36 mm sensor."""
+    f = [a - p for a, p in zip(aim, pos)]
+    n = math.sqrt(sum(c * c for c in f))
+    f = [c / n for c in f]
+    r = (f[1], -f[0], 0)
+    m = math.hypot(r[0], r[1]) or 1
+    r = (r[0] / m, r[1] / m, 0)
+    u = (r[1] * f[2], -r[0] * f[2], r[0] * f[1] - r[1] * f[0])
+    d = [a - b for a, b in zip(point, pos)]
+    dot = lambda a, b: sum(x * y for x, y in zip(a, b))
+    depth = dot(d, f)
+    if depth <= 0:
+        return False
+    half = sensor / 2 / lens
+    wide, tall = (half, half / aspect) if aspect >= 1 else (half * aspect, half)
+    return abs(dot(d, r)) / depth <= wide and abs(dot(d, u)) / depth <= tall
+
+
+def problems(scene):
+    """Mistakes that would cost credits later. Empty list = go."""
+    out = []
+    heroes = [s for s in solids(scene, 1) if s[0] == "hero"]
+    if len(heroes) != 1:
+        out.append(f"there must be exactly one hero, found {len(heroes)}")
+    flying = {s[0] for s in solids({"boxes": [b for b in scene["boxes"] if b.get("fly")], "people": []})}
+    for step in range(13):  # things move, so look at the whole shot
+        all_ = solids(scene, step / 12)
+        for i, a in enumerate(all_):
+            for b in all_[i + 1:]:
+                if all(a[1][k] < b[2][k] - EPS and b[1][k] < a[2][k] - EPS for k in range(3)):
+                    out.append(f"{a[0]} cuts through {b[0]}")
+            if a[1][2] > EPS and a[0] not in flying and not any(
+                min(abs(b[2][2] - a[1][2]), abs(b[1][2] - a[2][2])) <= EPS and all(a[1][k] < b[2][k] and b[1][k] < a[2][k] for k in range(2)) for b in all_ if b is not a
+            ):
+                out.append(f"{a[0]} floats, it stands on nothing and hangs from nothing")
+    out = list(dict.fromkeys(out))
+    path, hit = frames(scene), set()
+    for n, (pos, _) in enumerate(path):
+        if pos[2] < 0.1 and "floor" not in hit:
+            hit.add("floor")
+            out.append(f"the camera goes under the floor at frame {n + 1}")
+        for s in solids(scene, n / (len(path) - 1)):
+            if s[0] not in hit and all(s[1][k] - 0.1 < pos[k] < s[2][k] + 0.1 for k in range(3)):
+                hit.add(s[0])
+                out.append(f"the camera goes into {s[0]} at frame {n + 1}")
+    if len(heroes) == 1:
+        lo, hi = heroes[0][1], heroes[0][2]
+        face = ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, hi[2] - 0.2)
+        w, h = scene.get("size", [1280, 720])
+        if not in_view(*path[-1], face, lens_at(scene["camera"], 1, scene["seconds"]), w / h):
+            out.append("the hero's face is not in the last frame")
+    return out

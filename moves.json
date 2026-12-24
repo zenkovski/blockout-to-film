@@ -1,0 +1,86 @@
+{
+  "street": {
+    "seconds": 4, "size": [480, 270],
+    "boxes": [
+      {"name": "left house", "at": [-10, -24], "size": [5, 7, 8], "copies": 7, "step": [0, 8], "color": "dark"},
+      {"name": "right house", "at": [10, -24], "size": [5, 7, 7], "copies": 7, "step": [0, 8], "color": "grey"},
+      {"name": "left lamp", "at": [-5, -20], "size": [0.15, 0.15, 4.5], "copies": 7, "step": [0, 8]},
+      {"name": "right lamp", "at": [5, -16], "size": [0.15, 0.15, 4.5], "copies": 6, "step": [0, 8]},
+      {"name": "end of the street", "at": [0, 34], "size": [26, 4, 14], "color": "dark"},
+      {"name": "kiosk", "at": [3.6, 5], "size": [1.8, 1.6, 2.4], "color": "blue"},
+      {"name": "gate left", "at": [-1.8, -11], "size": [0.4, 0.4, 3]},
+      {"name": "gate right", "at": [1.8, -11], "size": [0.4, 0.4, 3]},
+      {"name": "gate top", "at": [0, -11], "size": [4, 0.4, 0.4], "z": 3}
+    ],
+    "people": [
+      {"at": [0, 0], "look": [0, -30], "hero": true, "figure": true},
+      {"at": [-4.2, -3.2], "look": [0, -5], "figure": true},
+      {"at": [4.2, -3.2], "look": [0, -5], "figure": true},
+      {"at": [-3, 4.5], "look": [-6, 9], "figure": true},
+      {"at": [2, 9], "look": [0, 20], "figure": true}
+    ],
+    "overview": {"at": [16, -30, 24], "aim": [0, -3, 0]}
+  },
+  "groups": [
+    { "name": "Pan and tilt", "moves": [
+      {"name": "static shot", "use": "Nothing moves but the people. Good for a joke, a portrait or a calm start.", "camera": {"lens": 35, "start": {"at": [0.4, -4.5, 1.6], "aim": [0, 0, 1.45]}, "end": {"at": [0.4, -4.5, 1.6], "aim": [0, 0, 1.45]}}},
+      {"name": "pan right", "use": "The camera stands and turns to the right. Shows a place and ends on the hero.", "camera": {"lens": 35, "start": {"at": [0, -5, 1.6], "aim": [-6, 0, 1.4]}, "end": {"at": [0, -5, 1.6], "aim": [0, 0, 1.45]}}},
+      {"name": "pan left", "use": "The same to the left.", "camera": {"lens": 35, "start": {"at": [0, -5, 1.6], "aim": [6, 0, 1.4]}, "end": {"at": [0, -5, 1.6], "aim": [0, 0, 1.45]}}},
+      {"name": "whip pan right", "use": "A very fast turn. Good to hide a cut or to react to a sound.", "camera": {"lens": 35, "path": [[0, [0, -5, 1.6], [-5, -3.5, 1.4]], [1.55, [0, -5, 1.6], [-5, -3.5, 1.4]], [1.6, [0, -5, 1.6], [-5, -3.5, 1.4]], [1.9, [0, -5, 1.6], [0, 0, 1.45]], [1.95, [0, -5, 1.6], [0, 0, 1.45]], [4, [0, -5, 1.6], [0, 0, 1.45]]]}},
+      {"name": "whip pan left", "use": "The same to the left.", "camera": {"lens": 35, "path": [[0, [0, -5, 1.6], [5, -3.5, 1.4]], [1.55, [0, -5, 1.6], [5, -3.5, 1.4]], [1.6, [0, -5, 1.6], [5, -3.5, 1.4]], [1.9, [0, -5, 1.6], [0, 0, 1.45]], [1.95, [0, -5, 1.6], [0, 0, 1.45]], [4, [0, -5, 1.6], [0, 0, 1.45]]]}},
+      {"name": "tilt up", "use": "From the ground up to the face. Makes the hero look important.", "camera": {"lens": 35, "start": {"at": [0, -4.5, 1.5], "aim": [0, -2.5, 0]}, "end": {"at": [0, -4.5, 1.5], "aim": [0, 0, 1.45]}}},
+      {"name": "tilt down", "use": "From the sky or a roof down to the hero. Shows the place first.", "camera": {"lens": 35, "start": {"at": [0, -4.5, 1.5], "aim": [0, 6, 7]}, "end": {"at": [0, -4.5, 1.5], "aim": [0, 0, 1.45]}}}
+    ] },
+    { "name": "Zoom", "moves": [
+      {"name": "slow zoom in", "use": "The camera stands, only the lens changes. Quiet tension.", "camera": {"lens": 28, "start": {"at": [0, -5, 1.6], "aim": [0, 0, 1.5]}, "end": {"at": [0, -5, 1.6], "aim": [0, 0, 1.5]}, "zoom_to": 50}},
+      {"name": "slow zoom out", "use": "Starts close and slowly shows where we are.", "camera": {"lens": 50, "start": {"at": [0, -5, 1.6], "aim": [0, 0, 1.5]}, "end": {"at": [0, -5, 1.6], "aim": [0, 0, 1.5]}, "zoom_to": 28}},
+      {"name": "fast zoom in", "use": "One second. Says: look at this.", "camera": {"lens": 28, "start": {"at": [0, -5, 1.6], "aim": [0, 0, 1.5]}, "end": {"at": [0, -5, 1.6], "aim": [0, 0, 1.5]}, "zoom_to": 60, "zoom_at": [1.5, 2.5]}},
+      {"name": "fast zoom out", "use": "One second back to the whole place.", "camera": {"lens": 60, "start": {"at": [0, -5, 1.6], "aim": [0, 0, 1.5]}, "end": {"at": [0, -5, 1.6], "aim": [0, 0, 1.5]}, "zoom_to": 28, "zoom_at": [1.5, 2.5]}},
+      {"name": "crash zoom in", "use": "A third of a second. Comedy, shock, music videos.", "camera": {"lens": 24, "start": {"at": [0, -5, 1.6], "aim": [0, 0, 1.55]}, "end": {"at": [0, -5, 1.6], "aim": [0, 0, 1.55]}, "zoom_to": 85, "zoom_at": [1.6, 1.93]}},
+      {"name": "crash zoom out", "use": "The surprise is around the hero, not in the face.", "camera": {"lens": 85, "start": {"at": [0, -5, 1.6], "aim": [0, 0, 1.55]}, "end": {"at": [0, -5, 1.6], "aim": [0, 0, 1.55]}, "zoom_to": 24, "zoom_at": [1.6, 1.93]}}
+    ] },
+    { "name": "Dolly and tracking", "moves": [
+      {"name": "dolly in", "use": "The whole camera goes closer. Near things pass by, so it feels deeper than a zoom.", "camera": {"lens": 35, "start": {"at": [0, -7, 1.6], "aim": [0, 0, 1.45]}, "end": {"at": [0, -2, 1.55], "aim": [0, 0, 1.45]}}},
+      {"name": "dolly out", "use": "The whole camera goes away. Good for an ending.", "camera": {"lens": 35, "start": {"at": [0, -2, 1.55], "aim": [0, 0, 1.45]}, "end": {"at": [0, -7, 1.6], "aim": [0, 0, 1.45]}}},
+      {"name": "tracking shot", "use": "The camera goes with a walking hero and keeps the distance.", "camera": {"lens": 35, "start": {"at": [2.2, -3.5, 1.6], "aim": [0, 0, 1.45]}, "end": {"at": [2.2, -8.5, 1.6], "aim": [0, -5, 1.45]}, "steady": true}, "hero": {"move": [0, -5]}},
+      {"name": "follow shot from behind", "use": "Behind the back of the hero, like in a video game.", "camera": {"lens": 35, "start": {"at": [0.4, -3, 1.9], "aim": [0, 1, 1.4]}, "end": {"at": [0.4, 2, 1.9], "aim": [0, 6, 1.4]}, "steady": true}, "hero": {"look": [0, 30], "move": [0, 5]}},
+      {"name": "reverse tracking shot", "use": "The hero walks to the camera and the camera goes back. Good for talking.", "camera": {"lens": 35, "start": {"at": [0, -3, 1.6], "aim": [0, 0, 1.45]}, "end": {"at": [0, -8, 1.6], "aim": [0, -5, 1.45]}, "steady": true}, "hero": {"move": [0, -5]}},
+      {"name": "side tracking shot", "use": "From the side at the same speed. The background flies past.", "camera": {"lens": 35, "start": {"at": [3.2, 0, 1.5], "aim": [0, 0, 1.2]}, "end": {"at": [3.2, -5, 1.5], "aim": [0, -5, 1.2]}, "steady": true}, "hero": {"move": [0, -5]}},
+      {"name": "low tracking shot", "use": "Close to the ground. The hero looks big and the speed looks higher.", "camera": {"lens": 26, "start": {"at": [1.2, -2.8, 0.3], "aim": [0, 0, 1.1]}, "end": {"at": [1.2, -7.8, 0.3], "aim": [0, -5, 1.1]}, "steady": true}, "hero": {"move": [0, -5]}},
+      {"name": "vehicle tracking shot", "use": "Next to a car that drives, at the same speed.", "camera": {"lens": 35, "start": {"at": [3.2, -4.5, 1.2], "aim": [0, 0, 0.9]}, "end": {"at": [3.2, -9.5, 1.2], "aim": [0, -5, 0.9]}, "steady": true}, "hero": {"move": [0, -5], "z": 0.5, "sit": true}, "boxes": [{"name": "car", "at": [0, 0], "size": [1.8, 4.2, 0.5], "color": "red", "move": [0, -5]}, {"name": "hood", "at": [0, -1.4], "size": [1.8, 1.2, 0.4], "z": 0.5, "color": "red", "move": [0, -5]}]},
+      {"name": "chase shot", "use": "Behind a fast car, low and shaky.", "camera": {"lens": 28, "start": {"at": [0.8, -5.5, 1.1], "aim": [0, 0, 0.9]}, "end": {"at": [0.8, 10.5, 1.1], "aim": [0, 16, 0.9]}, "steady": true, "handheld": 2.5}, "hero": {"look": [0, 60], "move": [0, 16], "z": 0.5, "sit": true}, "boxes": [{"name": "car", "at": [0, 0], "size": [1.8, 4.2, 0.5], "color": "red", "move": [0, 16]}, {"name": "hood", "at": [0, 1.4], "size": [1.8, 1.2, 0.4], "z": 0.5, "color": "red", "move": [0, 16]}]}
+    ] },
+    { "name": "Side, height and around", "moves": [
+      {"name": "truck right", "use": "The camera drives to the right and keeps looking straight.", "camera": {"lens": 35, "start": {"at": [-3.2, -4.5, 1.6], "aim": [-3.2, 0, 1.4]}, "end": {"at": [0, -4.5, 1.6], "aim": [0, 0, 1.4]}}},
+      {"name": "truck left", "use": "The same to the left.", "camera": {"lens": 35, "start": {"at": [3.2, -4.5, 1.6], "aim": [3.2, 0, 1.4]}, "end": {"at": [0, -4.5, 1.6], "aim": [0, 0, 1.4]}}},
+      {"name": "slider right", "use": "A small truck, about one metre. Good for close shots and products.", "camera": {"lens": 35, "start": {"at": [-0.7, -2.4, 1.5], "aim": [-0.7, 0, 1.45]}, "end": {"at": [0.3, -2.4, 1.5], "aim": [0.3, 0, 1.45]}, "steady": true}},
+      {"name": "slider left", "use": "The same to the left.", "camera": {"lens": 35, "start": {"at": [0.7, -2.4, 1.5], "aim": [0.7, 0, 1.45]}, "end": {"at": [-0.3, -2.4, 1.5], "aim": [-0.3, 0, 1.45]}, "steady": true}},
+      {"name": "pedestal up", "use": "The camera goes straight up and does not tilt.", "camera": {"lens": 35, "start": {"at": [0, -3.2, 0.4], "aim": [0, 0, 0.4]}, "end": {"at": [0, -3.2, 1.5], "aim": [0, 0, 1.5]}}},
+      {"name": "pedestal down", "use": "The camera goes straight down to the eyes of the hero.", "camera": {"lens": 35, "start": {"at": [0, -3.2, 3.2], "aim": [0, 0, 3.2]}, "end": {"at": [0, -3.2, 1.5], "aim": [0, 0, 1.5]}}},
+      {"name": "push past", "use": "Past somebody close to the lens and on to the hero.", "camera": {"lens": 35, "start": {"at": [-0.1, -8, 1.6], "aim": [0, 0, 1.45]}, "end": {"at": [0, -2.2, 1.55], "aim": [0, 0, 1.45]}}, "people": [{"at": [-0.75, -4.6], "look": [0, 0], "figure": true}]},
+      {"name": "arc right", "use": "A part of a circle to the right around the hero.", "camera": {"lens": 35, "orbit": {"center": [0, 0, 1.45], "radius": 3, "height": 1.6, "from": -125, "to": -65}}},
+      {"name": "arc left", "use": "The same to the left.", "camera": {"lens": 35, "orbit": {"center": [0, 0, 1.45], "radius": 3, "height": 1.6, "from": -55, "to": -115}}},
+      {"name": "clockwise orbit", "use": "A full circle, clockwise when you look from above.", "camera": {"lens": 35, "orbit": {"center": [0, 0, 1.45], "radius": 3, "height": 1.6, "from": 270, "to": -90}, "steady": true}},
+      {"name": "counterclockwise orbit", "use": "A full circle the other way.", "camera": {"lens": 35, "orbit": {"center": [0, 0, 1.45], "radius": 3, "height": 1.6, "from": -90, "to": 270}, "steady": true}}
+    ] },
+    { "name": "Crane and drone", "moves": [
+      {"name": "crane up", "use": "From the face up and back, until the hero is small. A classic ending.", "camera": {"lens": 35, "start": {"at": [0.3, -3, 1.5], "aim": [0, 0, 1.45]}, "end": {"at": [0.3, -7.5, 6.5], "aim": [0, 0, 1.45]}}},
+      {"name": "crane down", "use": "From above down to the hero. A classic beginning.", "camera": {"lens": 35, "start": {"at": [0.3, -7.5, 6.5], "aim": [0, 0, 1.45]}, "end": {"at": [0.3, -3, 1.5], "aim": [0, 0, 1.45]}}},
+      {"name": "drone push in", "use": "A long flight to the hero.", "camera": {"lens": 28, "start": {"at": [0, -26, 9.5], "aim": [0, 0, 1.45]}, "end": {"at": [0, -5, 2.3], "aim": [0, 0, 1.45]}}},
+      {"name": "drone pull back", "use": "A long flight away. Shows how big the place is.", "camera": {"lens": 28, "start": {"at": [0, -5, 2.3], "aim": [0, 0, 1.45]}, "end": {"at": [0, -26, 9.5], "aim": [0, 0, 1.45]}}},
+      {"name": "helicopter-style aerial shot", "use": "High and wide, slowly around the place.", "camera": {"lens": 35, "orbit": {"center": [0, 0, 1], "radius": 24, "height": 17, "from": -125, "to": -65}, "steady": true}}
+    ] },
+    { "name": "Like a person", "moves": [
+      {"name": "handheld shot", "use": "The small shake of a hand. Looks real, like a documentary.", "camera": {"lens": 35, "start": {"at": [0.5, -3.6, 1.6], "aim": [0, 0, 1.45]}, "end": {"at": [0.5, -3.6, 1.6], "aim": [0, 0, 1.45]}, "handheld": 2.5}},
+      {"name": "body-mounted Snorricam", "use": "The camera is fixed to the hero. The face stays still and the world moves.", "camera": {"lens": 22, "start": {"at": [0, -1.1, 1.55], "aim": [0, 0, 1.5]}, "end": {"at": [0, -6.1, 1.55], "aim": [0, -5, 1.5]}, "steady": true}, "hero": {"move": [0, -5]}},
+      {"name": "first-person view", "use": "The camera is the eyes of somebody who walks.", "camera": {"lens": 24, "path": [[0, [0, -8.5, 1.65], [0, -4, 1.2]], [2, [0.2, -5.4, 1.65], [0, 0, 1.4]], [4, [0, -1.9, 1.65], [0, 0, 1.5]]], "walk": 1, "handheld": 1}},
+      {"name": "pass-through movement", "use": "Through a gate, a door or a window into a new place.", "camera": {"lens": 26, "start": {"at": [0, -15, 1.6], "aim": [0, 0, 1.45]}, "end": {"at": [0, -3.5, 1.6], "aim": [0, 0, 1.45]}}}
+    ] }
+  ],
+  "words": [
+    {"name": "infinite zoom", "use": "A zoom that never ends, from one picture into the next."},
+    {"name": "earth zoom out", "use": "From the hero up into space. Our street is only 80 metres long."},
+    {"name": "tilt-shift miniature view", "use": "A look, not a move: the real place looks like a toy."},
+    {"name": "locked-camera time-lapse", "use": "The camera stands still, only time runs fast."}
+  ]
+}

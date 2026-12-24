@@ -1,0 +1,43 @@
+{
+  "seconds": 6,
+  "boxes": [
+    { "name": "roof", "at": [2.6, 10], "size": [13, 9, 0.9], "z": 4.8 },
+    { "name": "roof post", "at": [1.0, 10.9], "size": [0.4, 0.4, 4.65], "z": 0.15, "copies": 2, "step": [5.6, 0] },
+    { "name": "island", "at": [1.0, 9.6], "size": [1.1, 3.6, 0.15], "copies": 2, "step": [5.6, 0], "color": "dark" },
+    { "name": "red pump", "at": [1.15, 9.3], "size": [0.6, 1.0, 1.9], "z": 0.15, "copies": 2, "step": [5.6, 0], "color": "red" },
+    { "name": "shop", "at": [3.4, 19], "size": [13, 5, 3.4] },
+    { "name": "red shop strip", "at": [3.4, 19], "size": [13.2, 5.2, 0.6], "z": 3.4, "color": "red" },
+    { "name": "car", "at": [-1.7, 9.4], "size": [1.75, 4.1, 0.85], "color": "dark" },
+    { "name": "car cabin", "at": [-1.7, 9.6], "size": [1.5, 2.2, 0.6], "z": 0.85, "color": "dark" },
+    { "name": "second car", "at": [4.2, 10.4], "size": [1.75, 4.1, 0.85] },
+    { "name": "second car cabin", "at": [4.2, 10.6], "size": [1.5, 2.2, 0.6], "z": 0.85 },
+    { "name": "leaving car", "at": [-5.0, 15], "size": [1.75, 4.1, 0.85], "color": "dark", "move": [0, 9] },
+    { "name": "leaving car cabin", "at": [-5.0, 15.2], "size": [1.5, 2.2, 0.6], "z": 0.85, "color": "dark", "move": [0, 9] },
+    { "name": "bollard", "at": [-3.1, 2.6], "size": [0.16, 0.16, 1.0], "copies": 3, "step": [1.5, 0], "color": "dark" },
+    { "name": "street lamp", "at": [-10, 24], "size": [0.2, 0.2, 7], "color": "dark" }
+  ],
+  "people": [
+    { "at": [-0.55, 6.4], "look": [-2, 1], "hero": true },
+    { "at": [-3.3, 15.6], "look": [-3.4, 5], "move": [-0.1, -6], "as": "walks from the shop towards the cars: a man in a denim jacket with a paper cup" },
+    { "at": [5.6, 9.0], "look": [4, 9], "as": "stands at the second car: a tall man in a black coat" }
+  ],
+  "camera": { "lens": 35, "handheld": 1, "steady": true, "start": { "at": [-6.3, -3.2, 1.45], "aim": [0.6, 9.5, 2.7] }, "end": { "at": [-4.0, -0.4, 1.5], "aim": [0.3, 8.5, 2.1] } },
+  "overview": { "at": [-13, -11, 13], "aim": [0.5, 8, 0.8] },
+  "story": {
+    "place": "a lonely petrol station at the edge of a town, deep night, fog, wet asphalt. All signs are blank, there is no brand",
+    "light": "the only light comes from the station: green-white tubes under the roof, a warm orange light line around the edge of the roof, red light on the shop. Every lamp has a soft glow in the fog, beams are visible. The rest is black. Colours mirror in the wet ground. 35 mm night film, strong grain, red halo around bright lights",
+    "hero": "a person about 30 years old in a light beige winter jacket with a hood and jeans",
+    "others": "night customers",
+    "means": {
+      "big flat block on posts": "the roof of the petrol station with a glowing orange edge and lamps below",
+      "red boxes under the roof": "fuel pumps with black hoses",
+      "wide block at the back": "a small night shop with bright windows and shelves",
+      "dark car shape on the left of the pump": "an old dark blue hatchback, wet paint",
+      "grey car shape": "a silver family car",
+      "dark car shape that drives away": "a car with red tail lights that disappears in the fog",
+      "short dark posts close to the lens": "steel posts, out of focus"
+    },
+    "action": "the camera in the hand comes closer very slowly from the dark. The person stands next to the car and the pump, breath visible in the cold, and looks up towards the lens. Fog moves slowly through the light.",
+    "sound": "electric hum of the lamps, a far road, an engine that goes away."
+  }
+}
