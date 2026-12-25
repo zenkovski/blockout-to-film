@@ -1,5 +1,7 @@
 # Blockout to film
 
+[![tests](https://github.com/zenkovski/blockout-to-film/actions/workflows/tests.yml/badge.svg)](https://github.com/zenkovski/blockout-to-film/actions/workflows/tests.yml)
+
 Build a scene from grey boxes in Blender. Let an AI video model turn it into a real shot. The camera does exactly what you planned.
 
 [![Grey scenes in Blender change into finished film shots](docs/reel.webp)](https://github.com/zenkovski/blockout-to-film/raw/main/docs/reel.mp4)
