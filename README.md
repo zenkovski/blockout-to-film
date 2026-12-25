@@ -4,7 +4,7 @@ Build a scene from grey boxes in Blender. Let an AI video model turn it into a r
 
 [![Grey scenes in Blender change into finished film shots](docs/reel.webp)](https://github.com/zenkovski/blockout-to-film/raw/main/docs/reel.mp4)
 
-*26 seconds. GitHub does not play it with sound, so [download the video](https://github.com/zenkovski/blockout-to-film/raw/main/docs/reel.mp4) to hear it.*
+*40 seconds, six shots, with music. GitHub does not play it with sound, so [download the video](https://github.com/zenkovski/blockout-to-film/raw/main/docs/reel.mp4) to hear it.*
 
 ## Why
 Words are a weak way to describe a camera. "Slow tracking shot" has no start point, no height and no speed, so every try comes out different. A plain grey video has all of it. The model only has to dress it up.
@@ -112,7 +112,7 @@ The last two numbers are the amount and the size of the grain. We use the Topaz 
 python compare.py out/slider.mp4 out/fuel out/station
 python montage.py edits/reel.json out/reel.mp4
 ```
-`compare.py` slides a line over one or more shots. `montage.py` cuts a whole film from an edit list: where each shot starts and ends, and when it jumps or slides between grey and finished. [`edits/reel.json`](edits/reel.json) is the film at the top of this page.
+`compare.py` slides a line over one or more shots. `montage.py` cuts a whole film from an edit list: where each shot starts and ends, and when it jumps or slides between grey and finished. [`edits/reel.json`](edits/reel.json) is our first, slower cut with four shots. The film at the top of this page has faster cuts and was made with its own script.
 
 ## Our four shots
 The desert plays as a film. In the other pictures left is Blender and right is the finished shot at the same second. Each one is the first and only try at 480p, then 4K in Topaz.
@@ -144,6 +144,14 @@ Seedance 2.5, 6 s, $0.81. Many people and a train that comes out of the fog.
 ![Railway platform](docs/station.jpg)
 
 **Good:** almost everybody stands where they should, each in different clothes. **Not perfect:** the person closest to the lens was a plain cylinder without a visible face, and the model made a post out of it.
+
+### Two newer shots
+Both are in the film at the top, made with HappyWan at 480p. The person in them is real: the model got photos next to the grey video.
+
+- **Graveyard.** 15 s, $1.26. A turn and shadow boxing. The punches land at the second we planned in Blender.
+- **Garbage truck in Prague.** 10 s, $0.85. The camera flies through a gate, follows the truck and rises over the street.
+
+For shots like these use `"body"`, `"poses"` and `"pictures"`, see the options below. The scene files and the photos are not in this repo.
 
 ## What we learned
 1. **Give everybody their own clothes.** In our first test all strangers got the same blue raincoat, and the hero in yellow was there twice. Since we use `"as"` for each person, the hero was there once in every shot.
@@ -260,6 +268,6 @@ People, cars and trains that move are checked along their whole way. The camera 
 ## Credit
 I learned the idea of a grey blockout with a yellow hero from the guide *Seedance 2.6 + Blender + Claude* by zadonsky00 for Higgsfield. The list of camera move names comes from [aicameramovements.com](https://aicameramovements.com/). The code, scenes, pictures and text here are my own. The Higgsfield link above is a referral link. Apart from that, this project is not connected with Higgsfield, ByteDance or Blender.
 
-The people in the shots do not exist, they were made by the video models.
+The person in the graveyard and on the garbage truck is real. All other people in the shots do not exist, they were made by the video models.
 
 The code is MIT, see `LICENSE`.
