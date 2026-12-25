@@ -7,13 +7,13 @@ import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Quaternion, Vector
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import body  # noqa: E402
 import shapes  # noqa: E402
-from scene import PERSON_H, PERSON_R, SIT_H, arms_at, frames, lamp_on, lens_at, load, problems, solids, turn_at  # noqa: E402
+from scene import PERSON_H, PERSON_R, SIT_H, arms_at, focus_at, frames, lamp_on, lens_at, load, problems, roll_at, sensor_of, solids, turn_at, warnings  # noqa: E402
 
 COLORS = {"grey": (0.6, 0.6, 0.6), "dark": (0.2, 0.2, 0.2), "light": (0.92, 0.92, 0.92), "yellow": (1.0, 0.68, 0.02), "blue": (0.05, 0.16, 0.6), "red": (0.72, 0.06, 0.05), "orange": (1.0, 0.32, 0.03), "lamp": (1, 1, 1), "off": (0.1, 0.1, 0.1), "floor": (0.38, 0.38, 0.38), "face": (0.97, 0.94, 0.88), "black": (0.012, 0.012, 0.012), "coal": (0.045, 0.045, 0.05), "brick": (0.42, 0.12, 0.06), "sand": (0.5, 0.42, 0.28), "navy": (0.012, 0.02, 0.05), "green": (0.12, 0.85, 0.05), "gold": (0.7, 0.42, 0.08)}
 
@@ -160,17 +160,25 @@ def animate(scene):
 
 
 def film(scene, cam, path):
-    """Camera keys: place, direction and lens."""
-    last = None
+    """Camera keys: place, direction, lean, lens and focus."""
+    last, c = None, scene["camera"]
+    cam.data.sensor_width = sensor_of(c)
+    if c.get("show_focus"):
+        cam.data.dof.use_dof, cam.data.dof.aperture_fstop = True, c.get("aperture", 2.8)
     for n, (pos, target) in enumerate(path, 1):
         aim(cam, pos, target)
+        t = (n - 1) / (len(path) - 1)
+        cam.rotation_quaternion @= Quaternion((0, 0, 1), -math.radians(roll_at(c, t * scene["seconds"])))
         if last and last.dot(cam.rotation_quaternion) < 0:
             cam.rotation_quaternion.negate()  # the short way round, no flips
         last = cam.rotation_quaternion.copy()
-        cam.data.lens = lens_at(scene["camera"], (n - 1) / (len(path) - 1), scene["seconds"])
+        cam.data.lens = lens_at(c, t, scene["seconds"])
         cam.keyframe_insert("location", frame=n)
         cam.keyframe_insert("rotation_quaternion", frame=n)
         cam.data.keyframe_insert("lens", frame=n)
+        if c.get("show_focus"):
+            cam.data.dof.focus_distance = min(focus_at(scene, t) or 1000, 1000)
+            cam.data.dof.keyframe_insert("focus_distance", frame=n)
 
 
 def cut_open(scene):
@@ -187,6 +195,8 @@ def main():
         print("PROBLEM:", b)
     if bad and "--force" not in args:
         sys.exit(1)
+    for w in [] if bad else warnings(scene):
+        print("WARNING:", w)
 
     out = ROOT / "out" / file.stem
     out.mkdir(parents=True, exist_ok=True)
@@ -254,6 +264,7 @@ def main():
         bpy.data.objects.remove(o)
 
     s.camera = cam
+    shade.use_dof = bool(scene["camera"].get("show_focus"))
     for name, n in (("start", 1), ("middle", (len(path) + 1) // 2), ("end", len(path))):
         s.frame_set(n)
         r.filepath = str(out / f"{name}.png")

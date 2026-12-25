@@ -1,15 +1,16 @@
 import copy
+import re
 import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from film import price, ratio, request  # noqa: E402
+from film import advice, price, ratio, request  # noqa: E402
 from montage import look_at  # noqa: E402
 from prompt import prompt  # noqa: E402
 from moves import page, scenes as move_scenes  # noqa: E402
-from scene import POSES, arms_at, camera_at, frames, in_view, lamp_on, lens_at, load, pose_at, problems, solids, turn_at  # noqa: E402
+from scene import POSES, arms_at, camera_at, dof, focus_at, frames, in_view, lamp_on, lens_at, load, pan_speeds, pose_at, problems, roll_at, sensor_of, solids, turn_at, warnings  # noqa: E402
 
 BASE = {
     "seconds": 2,
@@ -173,6 +174,85 @@ class Checks(unittest.TestCase):
             self.assertIn(f"{s['seconds']} seconds", text)
             for need in ("@video1", "@image1", *s["story"]["means"]):
                 self.assertIn(need, text)
+
+    def with_camera(self, **more):
+        s = copy.deepcopy(BASE)
+        s["camera"].update(more)
+        return s
+
+    def test_sensor_default_is_unchanged(self):
+        self.assertEqual((sensor_of({}), sensor_of({"sensor": "super35"}), sensor_of({"sensor": "super35", "anamorphic": 2}), sensor_of({"sensor_mm": 10})), (36, 24.89, 49.78, 10))
+        edge = (2.9, 5, 1)  # in the picture on full frame, outside on Super 35
+        self.assertTrue(in_view((0, 0, 1), (0, 5, 1), edge, 30, 16 / 9))
+        self.assertFalse(in_view((0, 0, 1), (0, 5, 1), edge, 30, 16 / 9, 24.89))
+
+    def test_roll(self):
+        side, above = (2.5, 5, 1), (0, 5, 3.5)
+        look = lambda p, roll: in_view((0, 0, 1), (0, 5, 1), p, 30, 16 / 9, 36, roll)
+        self.assertEqual([look(side, 0), look(side, 90), look(above, 0), look(above, 90)], [True, False, False, True])
+        # Clockwise lean: the upper right corner of the picture goes down, so a point there is lost.
+        corner = (2.8, 5, 2.6)
+        self.assertEqual([look(corner, 0), look(corner, -20)], [True, False])
+        self.assertEqual([roll_at({"roll": [[1, 0], [3, 40]]}, t) for t in (0, 2, 9)] + [roll_at({"roll": 7}, 2), roll_at({}, 2)], [0, 20, 40, 7, 0])
+
+    def test_dolly_zoom_keeps_the_size(self):
+        s = self.with_camera(hold_size=True, lens=60)
+        size = [lens_at(s["camera"], t, 2) / abs(camera_at(s["camera"], t)[0][1] - 5) for t in (0, 0.4, 1)]
+        self.assertAlmostEqual(size[0], size[1], places=2)
+        self.assertAlmostEqual(size[0], size[2], places=2)
+
+    def test_depth_of_field(self):
+        d = dof(self.with_camera(lens=35, aperture=2.8, focus_at=3), 0)  # by hand: H = 0.035**2 / (2.8 * 0.000029) + 0.035
+        self.assertAlmostEqual(d["hyperfocal"], 15.12, delta=0.01)
+        self.assertAlmostEqual(d["near"], 2.51, delta=0.01)
+        self.assertAlmostEqual(d["far"], 3.73, delta=0.01)
+        self.assertIsNone(dof(BASE, 0))
+        self.assertEqual(dof(self.with_camera(aperture=8, focus_at="background"), 0)["far"], float("inf"))
+
+    def test_rack_focus(self):
+        s = self.with_camera(rack_focus={"from": "table", "to": "hero", "at": [0.5, 1]}, aperture=2)
+        self.assertAlmostEqual(focus_at(s, 0), 7, delta=0.1)
+        self.assertAlmostEqual(focus_at(s, 1), 5, delta=0.01)
+        self.assertIn("rack focus", prompt(s | {"story": load(ROOT / "scenes" / "market.json")["story"]}).lower())
+        self.broken(lambda s: s["camera"].update(focus_at="cat"), "nothing with this name")
+        self.broken(lambda s: s["camera"].update(sensor="nokia"), "no sensor called nokia")
+
+    def test_whip_pan_is_faster(self):
+        m = dict(move_scenes(load(ROOT / "moves.json")))
+        self.assertGreater(max(pan_speeds(m["whip pan right"])), 3 * max(pan_speeds(m["pan right"])))
+
+    def test_warnings(self):
+        for f in (ROOT / "scenes").glob("*.json"):
+            self.assertEqual(warnings(load(f)), [], f.name)
+        def warned(s, text):
+            self.assertEqual(problems(s), [])
+            self.assertTrue(any(text in w for w in warnings(s)), warnings(s))
+        warned(dict(move_scenes(load(ROOT / "moves.json")))["whip pan right"], "turns very fast")
+        warned(self.with_camera(aperture=1.4, lens=85, focus_at=1), "not sharp")
+        warned(self.with_camera(lens=8, start={"at": [0, -20, 1.6], "aim": [0, 5, 1.5]}, end={"at": [0, -18, 1.6], "aim": [0, 5, 1.5]}), "never taller")
+        side = {"at": [0, 0, 1.6], "aim": [1.8, 5, 1.5]}
+        warned(self.with_camera(start=side, end=side) | {"crop": "9:16"}, "9:16 crop")
+        path = [[0, [0, 0, 1.6], [5, 0, 1.5]], [1.6, [0, 0, 1.6], [5, 1, 1.5]], [2, [0, 0, 1.6], [0, 5, 1.5]]]
+        warned(self.with_camera(path=path), "only")
+
+    def test_library_is_complete(self):
+        data = load(ROOT / "moves.json")
+        moves = [m for g in data["groups"] for m in g["moves"]]
+        for m in moves:
+            self.assertIn(m["risk"], ("low", "medium", "high"), m["name"])
+            self.assertLess(*m["seconds"])
+        for x in data["looks"]:
+            s = self.with_camera(**x["camera"])
+            self.assertEqual(problems(s), [], x["name"])
+        self.assertTrue(all(w["how"] in ("prompt", "edit") for w in data["words"]))
+        names = {x["name"].lower() for x in moves + data["looks"] + data["words"]}
+        used = set(re.findall(r"(?<!\*)\*([^*\n]+)\*(?!\*)", (ROOT / "docs" / "pick-a-shot.md").read_text(encoding="utf8"))) - {"italics", "dolly zoom"}
+        self.assertEqual({u for u in used if u.lower() not in names}, set())
+
+    def test_advice_before_paying(self):
+        self.assertIn("risk high", advice({"move": "dolly zoom in", "seconds": 9})[0])
+        self.assertIn("longer than", advice({"move": "dolly zoom in", "seconds": 9})[-1])
+        self.assertEqual(advice({"seconds": 9}), [])
 
 
 if __name__ == "__main__":

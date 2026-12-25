@@ -19,7 +19,7 @@ import urllib.request
 from pathlib import Path
 
 from prompt import prompt
-from scene import load
+from scene import load, warnings
 
 API = "https://api.segmind.com"
 RATIOS = {"16:9": 16 / 9, "9:16": 9 / 16, "1:1": 1, "4:3": 4 / 3, "3:4": 3 / 4, "21:9": 21 / 9}
@@ -76,6 +76,17 @@ def links(x):
     return [u for v in (x.values() if isinstance(x, dict) else x if isinstance(x, list) else []) for u in links(v)]
 
 
+def advice(scene):
+    """What the library knows about the `move` of this scene."""
+    data = load(Path(__file__).resolve().parent / "moves.json")
+    m = next((m for g in data["groups"] for m in g["moves"] if m["name"] == scene.get("move")), None)
+    if not m:
+        return []
+    low, high = m["seconds"]
+    out = [f"{m['name']}: risk {m['risk']}, best {low} to {high} s"] + ([m["note"]] if "note" in m else [])
+    return out + ([f"{scene['seconds']} s is longer than this move needs, you pay for every second"] if scene["seconds"] > high else [])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("scene")
@@ -86,6 +97,8 @@ def main():
     a = ap.parse_args()
     scene, out = load(a.scene), Path("out") / Path(a.scene).stem
     print(f"{a.model}, {a.res}, {scene['seconds']} s, {ratio(scene)}: about ${price(a.model, a.res, scene['seconds']):.2f}")
+    for line in advice(scene) + warnings(scene):
+        print("  " + line)
     if not a.yes:
         return print("Nothing sent. Add --yes to pay and film.")
     key = os.environ.get("SEGMIND_API_KEY") or sys.exit("SEGMIND_API_KEY is missing")

@@ -163,19 +163,35 @@ Seedance 2.5, 6 s, $0.81. Many people and a train that comes out of the fog.
 Prices are from Segmind in December 2026. We did not film the same scene with both, so this is not a contest.
 
 ## Camera moves
-42 moves, each with a small film and a setting you can copy: **[docs/camera-moves.md](docs/camera-moves.md)**
+65 moves, each with a small film and a setting you can copy, 17 looks (lens, sensor and light) and 26 tricks: **[docs/camera-moves.md](docs/camera-moves.md)**
+
+You do not know the names? Say what the shot should feel like. [docs/pick-a-shot.md](docs/pick-a-shot.md) tells your agent which move and lens fit.
 
 ![Nine tracking moves in grey Blender scenes](docs/moves/dolly-and-tracking.webp)
 
 | Group | Moves |
 |---|---|
 | **Pan and tilt** | static shot, pan right, pan left, whip pan right, whip pan left, tilt up, tilt down |
-| **Zoom** | slow zoom in, slow zoom out, fast zoom in, fast zoom out, crash zoom in, crash zoom out |
-| **Dolly and tracking** | dolly in, dolly out, tracking shot, follow shot from behind, reverse tracking shot, side tracking shot, low tracking shot, vehicle tracking shot, chase shot |
-| **Side, height and around** | truck right, truck left, slider right, slider left, pedestal up, pedestal down, push past, arc right, arc left, clockwise orbit, counterclockwise orbit |
-| **Crane and drone** | crane up, crane down, drone push in, drone pull back, helicopter-style aerial shot |
+| **Zoom** | slow zoom in, slow zoom out, fast zoom in, fast zoom out, crash zoom in, crash zoom out, dolly zoom in, dolly zoom out |
+| **Dolly and tracking** | dolly in, dolly out, tracking shot, follow shot from behind, reverse tracking shot, side tracking shot, low tracking shot, vehicle tracking shot, chase shot, telephoto walk, crowd tracking |
+| **Side, height and around** | truck right, truck left, slider right, slider left, pedestal up, pedestal down, push past, arc right, arc left, clockwise orbit, counterclockwise orbit, parallax reveal, lazy susan, probe pass, bullet-time orbit |
+| **Crane and drone** | crane up, crane down, drone push in, drone pull back, helicopter-style aerial shot, FPV dive, crane reveal, bolt cam |
 | **Like a person** | handheld shot, body-mounted Snorricam, first-person view, pass-through movement |
-| **Only as words** | infinite zoom, earth zoom out, tilt-shift miniature view, locked-camera time-lapse |
+| **Angle** | dutch angle, dutch roll, barrel roll, overhead, overhead spin, worm's-eye, high angle, over the shoulder |
+| **Focus** | rack focus to the hero, rack focus away, shallow close-up |
+| **Speed** | speed ramp |
+
+## Copy the camera of a clip you like
+```
+python reference.py clip.mp4
+```
+It finds the cuts, makes a sheet of pictures and says how the picture moves in each half second. Then you or your agent build the same camera for your own scene. Take the technique, not the picture. Needs `pip install opencv-python numpy`, and nothing leaves your computer.
+
+## Checking the finished shot
+```
+python reference.py out/desert/blockout.mp4 out/desert/film.mp4
+```
+This compares the movement in the grey plan with the movement in the finished film. Our desert shot went in the planned direction in 20 of 20 steps. It measures only the movement of the picture, so look at faces, hands and signs yourself.
 
 ## Scene file: all options
 ```json
@@ -203,6 +219,12 @@ Prices are from Segmind in December 2026. We did not film the same scene with bo
 - In `camera`, `"handheld": 1` adds the small drift of a hand and `"steady": true` keeps one speed from the first frame to the last. Use both for slow film shots.
 - `"as"` on a person says who it is. Without it, the video model likes to give everybody the same coat.
 - `"zoom_to": 35` in `camera` changes the lens slowly during the shot. With `"zoom_at": [1.6, 1.9]` it happens only between these seconds, for a crash zoom.
+- `"hold_size": true` in `camera` makes a dolly zoom: the lens changes with the distance, so the thing at `aim` keeps its size.
+- `"roll": 14` leans the camera, plus is clockwise. `"roll": [[0, 0], [4, 90]]` turns it during the shot, as second and degrees.
+- `"sensor"` is `full_frame` (the default), `super35`, `mft`, `s16` or `imax`. `"sensor_mm": 6.4` sets any width. `"anamorphic": 2` makes the view twice as wide.
+- `"aperture": 2`, `"focus_at": "hero"` and `"rack_focus": {"from": "hero", "to": "kiosk", "at": [1.4, 2.4]}` say what is sharp. A target is `hero`, the name of a box, `background`, a point or metres from the lens. They go into the prompt. Add `"show_focus": true` to see the blur in the grey video too.
+- `"shutter": 0.25` asks for choppy movement, `1` for long smears. 0.5 is normal. Only for the prompt.
+- `"move": "dolly zoom in"` at the top of the scene puts the name into the prompt, and `film.py` shows the risk and the best length. `"crop": "9:16"` warns you if a phone crop would lose the face.
 - `"flicker": [[1.4, 1.5], [5.6, 6.1]]` on a box: the lamp is off between these seconds.
 - `"figure": true` on a person gives a head and two arms. Then `"arms": [6.3, 8.4]` opens the arms between these seconds, `"turn": [6.1, 8.4, 62]` turns the body by 62 degrees and `"look_up": 35` lifts the face.
 - `"cut": true` on a wall or a roof hides it in the view from outside, so you can see into a room.
@@ -222,6 +244,8 @@ Prices are from Segmind in December 2026. We did not film the same scene with bo
 - a camera that goes into an object or under the floor
 - no hero, or more than one
 - a hero whose face is not in the last frame
+
+It also warns, without stopping, about a view that turns too fast, a face that is hardly ever in the picture or too small, a hero who is not sharp, and a phone crop that loses the face.
 
 People, cars and trains that move are checked along their whole way. The camera starts and stops softly, unless you set `steady`.
 

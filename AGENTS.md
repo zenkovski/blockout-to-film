@@ -3,19 +3,20 @@
 Somebody gave you this repo because they want a film shot with an exact camera move. You build a grey scene in Blender from a JSON file. A video model then turns the grey video into a real shot. The user does not have to know Blender.
 
 ## Start here
-1. Ask the user three things, if they did not say them: what is in the picture, what the camera does, how many seconds. If they have a picture, look at it. Offer moves from [docs/camera-moves.md](docs/camera-moves.md) by name.
+1. Ask the user three things, if they did not say them: what is in the picture, what the camera does, how many seconds. If they have a picture, look at it. Do not ask for technical names. The user talks in their own words or shows a clip, and you choose the move, the lens and the look with [docs/pick-a-shot.md](docs/pick-a-shot.md).
 2. Check the tools: Python 3.10 or newer and Blender 5 are enough for the grey video. If `blender` is not found, look for its full path, on Windows for example `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`. If it is not installed, ask before you install it.
-3. Copy the closest file in `scenes/` to `scenes/<name>.json` and change it. The format is in README.md under "Scene file: all options". Camera settings to copy are in `moves.json`.
-4. Render: `blender -b --factory-startup --python blockout.py -- scenes/<name>.json`. If it prints `PROBLEM:`, fix the scene and run it again. Do not use `--force`.
+3. Copy the closest file in `scenes/` to `scenes/<name>.json` and change it. The format is in README.md under "Scene file: all options". Camera settings to copy are in `moves.json`: `groups` are moves, `looks` are lens, sensor and light for a feeling, `words` are tricks for the prompt or the edit. Put the name of the move into `"move"` of the scene.
+4. Render: `blender -b --factory-startup --python blockout.py -- scenes/<name>.json`. If it prints `PROBLEM:`, fix the scene and run it again. Do not use `--force`. A `WARNING:` does not stop you, but tell the user about it before they pay.
 5. Look at `overview.png`, `start.png`, `middle.png` and `end.png` in `out/<name>/`. Is the hero visible? Does the camera do what the user asked? Fix it now, this step is free.
 6. Show `out/<name>/blockout.mp4` to the user and wait for their opinion.
 7. Make the prompt: `python prompt.py scenes/<name>.json --no-picture`. Leave out `--no-picture` when the user has a picture of the hero.
 8. Film it in one of two ways:
    - The user does it: give them `blockout.mp4` and the prompt. They upload both to a video model that takes a reference video.
    - You do it: `python film.py scenes/<name>.json` shows the price. It needs the key `SEGMIND_API_KEY`.
+9. Check the result: `python reference.py out/<name>/blockout.mp4 out/<name>/film.mp4`. Then look at the film yourself.
 
 ## Rules
-- Blender is free. A video model costs money. Say the price and wait for a yes. Never add `--yes` to `film.py` before that.
+- Blender is free. A video model costs money. Say the price and the `risk` of the move and wait for a yes. Never add `--yes` to `film.py` before that.
 - Never write a key into a file in this repo.
 - New shot = new file in `scenes/`. Do not write a new Blender script for one scene.
 - Prefer `"figure": true` for people near the lens and give every person an `"as"`.

@@ -4,6 +4,9 @@ import math
 
 PERSON_H, PERSON_R, SIT_H = 1.75, 0.24, 0.92
 EPS = 0.005
+# Width of the picture on the chip or film, in mm. A small one sees less with the same lens.
+SENSORS = {"full_frame": 36.0, "super35": 24.89, "s35": 24.89, "mft": 17.3, "s16": 12.52, "imax": 70.41}
+SENSOR_NAMES = {"full_frame": "full frame", "super35": "Super 35", "s35": "Super 35", "mft": "Micro Four Thirds", "s16": "Super 16 film", "imax": "IMAX film"}
 
 
 def load(path):
@@ -72,8 +75,79 @@ def camera_at(cam, t):
 
 def lens_at(cam, t, seconds=1):
     """`zoom_to` changes the lens from `lens` during the shot. `zoom_at` is [start, end] in seconds for a quick zoom."""
+    if cam.get("hold_size"):  # dolly zoom: what we aim at keeps its size
+        return cam["lens"] * math.dist(*camera_at(cam, t)) / math.dist(*camera_at(cam, 0))
     a, b = cam.get("zoom_at", [0, seconds])
     return cam["lens"] + (cam.get("zoom_to", cam["lens"]) - cam["lens"]) * ease(min(max((t * seconds - a) / (b - a), 0), 1))
+
+
+def sensor_of(cam):
+    """How wide the lens sees, in mm of sensor. An anamorphic lens squeezes a wider view onto the same sensor."""
+    return cam.get("sensor_mm", SENSORS[cam.get("sensor", "full_frame")]) * cam.get("anamorphic", 1)
+
+
+def roll_at(cam, sec):
+    """Degrees the camera leans, plus is clockwise. `roll` is one number or a list of [second, degrees]."""
+    r = cam.get("roll", 0)
+    if not isinstance(r, list):
+        return r
+    if sec <= r[0][0]:
+        return r[0][1]
+    for (a, p), (b, q) in zip(r, r[1:]):
+        if sec <= b:
+            return p + (q - p) * ease((sec - a) / (b - a))
+    return r[-1][1]
+
+
+def focus_distance(scene, what, pos, target, t):
+    """Metres from the lens to `what`: "hero", the name of a box, a point, metres, or "background"."""
+    if what in ("background", "infinity"):
+        return math.inf
+    if isinstance(what, (int, float)):
+        return what
+    if isinstance(what, str):
+        low, high = next(s[1:3] for s in solids(scene, t) if s[0] == what)
+        what = [(a + b) / 2 for a, b in zip(low, high)]
+        if any(s[0] == "hero" and s[1] == low for s in solids(scene, t)):
+            what[2] = high[2] - 0.2  # the face
+    far = math.dist(pos, target)
+    return max(sum((w - p) * (a - p) for w, p, a in zip(what, pos, target)) / far, 0.05)
+
+
+def focus_at(scene, t):
+    """Focus distance at time t (0..1). None = nobody asked for a focus."""
+    cam, sec = scene["camera"], t * scene["seconds"]
+    if not {"focus_at", "rack_focus", "aperture"} & cam.keys():
+        return None
+    path = frames(scene)
+    pos, target = path[round(t * (len(path) - 1))]
+    if "rack_focus" not in cam:
+        return focus_distance(scene, cam.get("focus_at", "hero"), pos, target, t)
+    rack = cam["rack_focus"]
+    a, b = rack["at"]
+    k = ease(min(max((sec - a) / (b - a), 0), 1))
+    near, far = (1 / focus_distance(scene, rack[x], pos, target, t) for x in ("from", "to"))
+    mix = near + (far - near) * k  # a focus ring moves in 1 / distance
+    return 1 / mix if mix else math.inf
+
+
+def dof(scene, t):
+    """What is sharp at time t (0..1), in metres from the lens. None without an `aperture`."""
+    cam = scene["camera"]
+    if "aperture" not in cam:
+        return None
+    f, s = lens_at(cam, t, scene["seconds"]) / 1000, focus_at(scene, t)
+    blur = 0.029 / 1000 * cam.get("sensor_mm", SENSORS[cam.get("sensor", "full_frame")]) / 36
+    h = f * f / (cam["aperture"] * blur) + f
+    if s >= h:
+        return {"near": h / 2 if s == math.inf else s * (h - f) / (h + s - 2 * f), "far": math.inf, "hyperfocal": h}
+    return {"near": s * (h - f) / (h + s - 2 * f), "far": s * (h - f) / (h - s), "hyperfocal": h}
+
+
+def pan_speeds(scene):
+    """How fast the view turns, in degrees per second, from frame to frame."""
+    way = [[(a - p) / math.dist(pos, aim) for p, a in zip(pos, aim)] for pos, aim in frames(scene)]
+    return [math.degrees(2 * math.asin(min(math.dist(a, b) / 2, 1))) * scene.get("fps", 24) for a, b in zip(way, way[1:])]
 
 
 def lamp_on(b, sec):
@@ -157,8 +231,8 @@ def frames(scene):
     return out
 
 
-def in_view(pos, aim, point, lens, aspect, sensor=36):
-    """Is the point inside the picture? Same maths as a Blender camera with a 36 mm sensor."""
+def in_view(pos, aim, point, lens, aspect, sensor=36, roll=0):
+    """Is the point inside the picture? Same maths as a Blender camera."""
     f = [a - p for a, p in zip(aim, pos)]
     n = math.sqrt(sum(c * c for c in f))
     f = [c / n for c in f]
@@ -173,12 +247,31 @@ def in_view(pos, aim, point, lens, aspect, sensor=36):
         return False
     half = sensor / 2 / lens
     wide, tall = (half, half / aspect) if aspect >= 1 else (half * aspect, half)
-    return abs(dot(d, r)) / depth <= wide and abs(dot(d, u)) / depth <= tall
+    x, y, a = dot(d, r) / depth, dot(d, u) / depth, math.radians(roll)
+    x, y = x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
+    return abs(x) <= wide and abs(y) <= tall
+
+
+def sees_face(scene, n, path, aspect=None):
+    """Is the face of the hero in the picture at frame n? `aspect` = only the middle part, for example 9 / 16."""
+    cam, t = scene["camera"], n / (len(path) - 1)
+    lo, hi = next(s[1:3] for s in solids(scene, t) if s[0] == "hero")
+    face = ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, hi[2] - 0.2)
+    w, h = scene.get("size", [1280, 720])
+    full, sensor = w / h, sensor_of(cam)
+    if aspect and aspect < full:  # same height, less width
+        sensor, full = sensor / max(full, 1) * max(aspect, 1), aspect
+    return in_view(*path[n], face, lens_at(cam, t, scene["seconds"]), full, sensor, roll_at(cam, t * scene["seconds"]))
 
 
 def problems(scene):
     """Mistakes that would cost credits later. Empty list = go."""
     out = [f"there is no pose called {x[1]}" for p in scene["people"] for x in p.get("poses", []) if x[1] not in POSES]
+    cam = scene["camera"]
+    if cam.get("sensor", "full_frame") not in SENSORS:
+        out.append(f"there is no sensor called {cam['sensor']}, use one of {', '.join(SENSORS)}")
+    known = {s[0] for s in solids(scene)} | {"background", "infinity"}
+    out += [f"the focus is on {w}, but there is nothing with this name" for w in (cam.get("focus_at"), *(cam.get("rack_focus", {}).get(k) for k in ("from", "to"))) if isinstance(w, str) and w not in known]
     if out:
         return out
     heroes = [s for s in solids(scene, 1) if s[0] == "hero"]
@@ -206,9 +299,37 @@ def problems(scene):
                 hit.add(s[0])
                 out.append(f"the camera goes into {s[0]} at frame {n + 1}")
     if len(heroes) == 1:
-        lo, hi = heroes[0][1], heroes[0][2]
-        face = ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, hi[2] - 0.2)
-        w, h = scene.get("size", [1280, 720])
-        if not in_view(*path[-1], face, lens_at(scene["camera"], 1, scene["seconds"]), w / h):
+        if not sees_face(scene, len(path) - 1, path):
             out.append("the hero's face is not in the last frame")
+    return out
+
+
+def warnings(scene):
+    """Things that are allowed but often go wrong in the paid film. Only for a scene without problems."""
+    out, cam, path = [], scene["camera"], frames(scene)
+    last, fps = len(path) - 1, scene.get("fps", 24)
+    steps = range(0, last + 1, 4)
+    seen = sum(sees_face(scene, n, path) for n in steps) / len(steps)
+    if seen < 0.3:
+        out.append(f"the hero's face is in the picture only {seen:.0%} of the time")
+    speeds = pan_speeds(scene)
+    if max(speeds) > 120:
+        out.append(f"the view turns very fast at {speeds.index(max(speeds)) / fps:.1f} s, {max(speeds):.0f} degrees per second, the model may smear it")
+    w, h = scene.get("size", [1280, 720])
+    tall = 0
+    for n in steps:
+        lo, hi = next(s[1:3] for s in solids(scene, n / last) if s[0] == "hero")
+        far = math.dist(path[n][0], [(a + b) / 2 for a, b in zip(lo, hi)])
+        tall = max(tall, (hi[2] - lo[2]) / far * lens_at(cam, n / last, scene["seconds"]) / sensor_of(cam) * max(w / h, 1))
+    if tall < 0.08:
+        out.append(f"the hero is never taller than {tall:.0%} of the picture, nobody will know the face")
+    if "crop" in scene:
+        a, b = map(int, scene["crop"].split(":"))
+        lost = [n / fps for n in steps if sees_face(scene, n, path) and not sees_face(scene, n, path, a / b)]
+        if lost:
+            out.append(f"a {scene['crop']} crop from the middle loses the hero's face at {lost[0]:.1f} s")
+    if "aperture" in cam and "rack_focus" not in cam:
+        sharp, far = dof(scene, 1), focus_distance(scene, "hero", *path[-1], 1)
+        if not sharp["near"] <= far <= sharp["far"]:
+            out.append(f"the hero is not sharp at the end: {far:.1f} m away, sharp from {sharp['near']:.1f} to {sharp['far']:.1f} m")
     return out

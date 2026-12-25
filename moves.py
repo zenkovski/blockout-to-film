@@ -20,7 +20,7 @@ W, H, COLS, STEP = 320, 180, 3, 2  # one small picture, pictures in a row, every
 
 
 def slug(name):
-    return name.replace(",", "").replace(" ", "-")
+    return name.replace(",", "").replace("'", "").replace(" ", "-")
 
 
 def scenes(data):
@@ -37,9 +37,11 @@ def scenes(data):
 
 def page(data):
     n = sum(len(g["moves"]) for g in data["groups"])
-    out = ["# Camera moves", "", f"{n} moves you can build, and {len(data['words'])} that only work as words. Every small film below is our own grey Blender render.", "",
+    out = ["# Camera moves", "", f"{n} moves you can build, and {len(data['words'])} tricks for the prompt or the edit. Every small film below is our own grey Blender render.", "",
            "**How to use it:** copy the `camera` line into your scene. Then change the numbers to fit your place. `at` is where the camera is, `aim` is what it looks at, in metres. In these examples the hero stands at `[0, 0]` and looks at the camera from there.", "",
            "Write the English name of the move into the `action` text of your scene too. The video model then gets it as a picture and as words.", "",
+           "**Risk** says how often a video model gets the move wrong. It is our estimate: we paid for only a few of these moves. The seconds are a good length for one shot.", "",
+           "You do not know the name of what you want? Go to [pick-a-shot.md](pick-a-shot.md).", "",
            "This page is made by `python moves.py` from [`moves.json`](../moves.json).", ""]
     for g in data["groups"]:
         out += [f"## {g['name']}", "", f"![{g['name']}](moves/{slug(g['name'].lower())}.webp)", ""]
@@ -48,9 +50,14 @@ def page(data):
             extra = {k: m[k] for k in ("hero", "people", "boxes") if k in m}
             if extra:
                 out += ["Also in the scene: `" + json.dumps(extra)[1:-1] + "`"]
-            out += [""]
-    out += ["## Only as words", "", "Grey boxes do not help with these. Write them into the prompt.", ""]
-    out += [f"- **{w['name'].capitalize()}.** {w['use']}" for w in data["words"]]
+            low, high = m["seconds"]
+            out += ["", f"Risk: {m['risk']}. Length: {low} to {high} s." + (f" {m['note']}" if "note" in m else ""), ""]
+    out += ["## Looks", "", "Lens, sensor and light for a feeling. Put the `camera` part into the camera of your scene and the light into `light` in `story`.", ""]
+    for x in data["looks"]:
+        out += [f"**{x['name'].capitalize()}.** {x['use']}", "```json", json.dumps(x["camera"])[1:-1], "```", f"Light: {x['light']}", ""]
+    for how, title, text in (("prompt", "Only as words", "Grey boxes do not help much with these. Write them into the prompt."), ("edit", "Made in the edit", "Do not pay a video model for these. Film clean shots and do it after.")):
+        out += [f"## {title}", "", text, ""] + [f"- **{w['name'].capitalize()}.** {w['use']}" for w in data["words"] if w["how"] == how] + [""]
+    out.pop()
     return "\n".join(out) + "\n"
 
 
