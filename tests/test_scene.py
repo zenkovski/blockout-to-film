@@ -9,7 +9,7 @@ from film import price, ratio, request  # noqa: E402
 from montage import look_at  # noqa: E402
 from prompt import prompt  # noqa: E402
 from moves import page, scenes as move_scenes  # noqa: E402
-from scene import arms_at, camera_at, frames, in_view, lamp_on, lens_at, load, problems, solids, turn_at  # noqa: E402
+from scene import POSES, arms_at, camera_at, frames, in_view, lamp_on, lens_at, load, pose_at, problems, solids, turn_at  # noqa: E402
 
 BASE = {
     "seconds": 2,
@@ -112,12 +112,40 @@ class Checks(unittest.TestCase):
         s = load(ROOT / "scenes" / "station.json")
         self.assertEqual(ratio(s), "21:9")
         _, a = request("seedance", s, "480p", "VIDEO")
-        _, b = request("happywan", s, "480p", "VIDEO", "PICTURE")
+        _, b = request("happywan", s, "480p", "VIDEO", ["PICTURE"])
         self.assertIn("@Video 1", a["prompt"])
         self.assertNotIn("Image 1", a["prompt"])
         self.assertIn("Image 1", b["prompt"])
         self.assertNotIn("@", b["prompt"])
         self.assertEqual((a["resolution"], b["resolution"], b["reference_images"]), ("480p", "480P", ["PICTURE"]))
+
+    def test_more_pictures(self):
+        s = load(ROOT / "scenes" / "station.json")
+        s["story"]["pictures"] = [{"file": "a.jpg", "shows": "the front"}, {"file": "b.jpg", "shows": "the back"}]
+        _, a = request("seedance", s, "480p", "VIDEO", ["A", "B"])
+        _, b = request("happywan", s, "480p", "VIDEO", ["A", "B"])
+        self.assertIn("- @Image 2: the back", a["prompt"])
+        self.assertIn("- Image 2: the back", b["prompt"])
+        self.assertEqual(b["reference_images"], ["A", "B"])
+
+    def test_poses_come_in_time(self):
+        p = {"poses": [[1, "guard", 1], [2, "punch left"]]}
+        self.assertEqual(pose_at(p, 0), POSES["rest"])
+        self.assertAlmostEqual(pose_at(p, 0.5)["twist"], POSES["guard"]["twist"] / 2)
+        self.assertEqual(round(pose_at(p, 1.5)["left"][0], 6), POSES["guard"]["left"][0])
+        self.assertEqual(round(pose_at(p, 9)["left"][0], 6), POSES["punch left"]["left"][0])
+        self.assertEqual(pose_at({}, 3), POSES["rest"])
+
+    def test_camera_travels_along(self):
+        s = copy.deepcopy(BASE)
+        s["camera"]["follow"] = [0, 12]
+        a, b = frames(BASE), frames(s)
+        self.assertEqual(b[0], a[0])
+        self.assertAlmostEqual(b[-1][0][1] - a[-1][0][1], 12)
+        self.assertAlmostEqual(b[-1][1][1] - a[-1][1][1], 12)
+
+    def test_unknown_pose(self):
+        self.broken(lambda s: s["people"][0].update(poses=[[1, "salto"]]), "no pose called salto")
 
     def test_montage_cuts_and_slides(self):
         keys = [[0, 0], [1, 0], [1, 1], [2, 1], [3, 0.5]]

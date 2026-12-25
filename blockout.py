@@ -11,9 +11,11 @@ from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
+import body  # noqa: E402
+import shapes  # noqa: E402
 from scene import PERSON_H, PERSON_R, SIT_H, arms_at, frames, lamp_on, lens_at, load, problems, solids, turn_at  # noqa: E402
 
-COLORS = {"grey": (0.6, 0.6, 0.6), "dark": (0.2, 0.2, 0.2), "light": (0.92, 0.92, 0.92), "yellow": (1.0, 0.68, 0.02), "blue": (0.05, 0.16, 0.6), "red": (0.72, 0.06, 0.05), "orange": (1.0, 0.32, 0.03), "lamp": (1, 1, 1), "off": (0.1, 0.1, 0.1), "floor": (0.38, 0.38, 0.38), "face": (0.97, 0.94, 0.88)}
+COLORS = {"grey": (0.6, 0.6, 0.6), "dark": (0.2, 0.2, 0.2), "light": (0.92, 0.92, 0.92), "yellow": (1.0, 0.68, 0.02), "blue": (0.05, 0.16, 0.6), "red": (0.72, 0.06, 0.05), "orange": (1.0, 0.32, 0.03), "lamp": (1, 1, 1), "off": (0.1, 0.1, 0.1), "floor": (0.38, 0.38, 0.38), "face": (0.97, 0.94, 0.88), "black": (0.012, 0.012, 0.012), "coal": (0.045, 0.045, 0.05), "brick": (0.42, 0.12, 0.06), "sand": (0.5, 0.42, 0.28), "navy": (0.012, 0.02, 0.05), "green": (0.12, 0.85, 0.05), "gold": (0.7, 0.42, 0.08)}
 
 
 def paint(obj, color):
@@ -134,6 +136,8 @@ def animate(scene):
                     paint(o, b.get("color", "grey") if lamp_on(b, i / fps) else "off")
                     o.keyframe_insert("color", frame=i + 1)
     for i, p in enumerate(scene["people"]):
+        if "body" in p:
+            body.animate("hero" if p.get("hero") else f"person {i + 1}", p, fps, n)
         if "turn" in p:
             o = bpy.data.objects["hero" if p.get("hero") else f"person {i + 1}"]
             for k in range(n):
@@ -187,13 +191,17 @@ def main():
     out = ROOT / "out" / file.stem
     out.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    box("floor", (-40, -40, -0.1), (40, 40, 0), "floor")
+    far = scene.get("ground", 40)
+    box("floor", (-far, -far, -0.1), (far, far, 0), "floor")
     things = solids(scene)
     for name, lo, hi, color, kind in things:
         if kind == "box":
-            box(name, lo, hi, color)
+            o = box(name, lo, hi, color)
+            b = next(b for b in scene["boxes"] if name in (b["name"], *(f"{b['name']} {i + 1}" for i in range(b.get("copies", 1)))))
+            if "shape" in b:
+                shapes.dress(o, b, paint)
     for (name, *_, color, _), p in zip([t for t in things if t[4] == "person"], scene["people"]):
-        person(name, p, color)
+        body.build(name, p, color, paint, file.parent) if "body" in p else person(name, p, color)
     animate(scene)
 
     s = bpy.context.scene
@@ -202,7 +210,7 @@ def main():
     (r.resolution_x, r.resolution_y), r.fps = scene.get("size", [1280, 720]), scene.get("fps", 24)
     s.frame_start, s.frame_end = 1, len(path)
     cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
-    cam.data.sensor_fit, cam.data.clip_end = "AUTO", 200
+    cam.data.sensor_fit, cam.data.clip_end = "AUTO", 5 * far
     bpy.context.collection.objects.link(cam)
     film(scene, cam, path)
 
@@ -215,6 +223,10 @@ def main():
     s.world = bpy.data.worlds.new("world")
     s.world.color = (0.05, 0.05, 0.055)
 
+    if any("body" in p for p in scene["people"]):
+        body.materials()
+        shade.color_type = "TEXTURE"
+
     # Seen from outside: where the camera starts (yellow), its path and its end (red).
     extra = [tube("path", [p for p, _ in path[::3]] + [path[-1][0]], "red", 0.035)]
     for n, color in ((1, "yellow"), (len(path), "red")):
@@ -223,6 +235,8 @@ def main():
         corners = [m @ (c * 1.1) for c in cam.data.view_frame(scene=s)]
         extra.append(tube("frame", corners, color, 0.03, True))
         extra += [tube("ray", [m.translation, c], color, 0.012) for c in corners]
+    if shade.color_type == "TEXTURE":
+        body.materials()
     v = scene["overview"]
     eye = bpy.data.objects.new("overview", bpy.data.cameras.new("overview"))
     eye.data.lens, eye.data.clip_end = 35, 300

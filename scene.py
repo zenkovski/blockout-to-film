@@ -97,6 +97,41 @@ def arms_at(p, sec):
     return 6 + 82 * ease(min(max((sec - a) / (b - a), 0), 1))
 
 
+# One pose: both fists, both elbows and the upper body. A fist is [x, y, z] in metres (x = forward, y = left, z = up).
+# "with" 1 = the fist moves together with the chest, 0 = it goes to a fixed point in front of the person.
+# "nod" and "aside" turn only the head, "prop" is the way a thing in the hand points, "sip" 1 = its top is at the mouth.
+# "elbow" says where the elbow points. lean = to the left, bend = forward, twist = to the left, in degrees.
+REST = {"left": [0.05, 0.31, 0.80], "right": [0.05, -0.31, 0.80], "left with": 1, "right with": 1, "left elbow": [-1, 0.3, 0], "right elbow": [-1, -0.3, 0], "lean": 0, "bend": 0, "twist": 0, "down": 0, "stance": 0, "nod": 0, "aside": 0, "prop": [0, 0, 1], "sip": 0}
+GUARD = REST | {"left": [0.29, 0.10, 1.50], "right": [0.21, -0.09, 1.50], "left elbow": [-0.1, 0.35, -1], "right elbow": [-0.1, -0.35, -1], "bend": 6, "twist": -16, "down": 0.05, "stance": 1}
+HOLD = REST | {"left": [0.0, 0.476, 1.40], "left with": 0, "left elbow": [-0.4, 0.3, -1], "right": [0.31, -0.24, 1.10], "right elbow": [-0.5, -0.5, -1], "down": 0.04, "stance": 0.35}  # the left hand on a rail
+POSES = {
+    "hold": HOLD,
+    "hold and drink": HOLD | {"right elbow": [0.35, -0.75, -1], "nod": -20, "aside": -8, "bend": -4, "prop": [-0.80, -0.26, -0.54], "sip": 1},
+    "hold and cheer": HOLD | {"right": [0.38, -0.36, 1.74], "right elbow": [0, -0.6, -1], "nod": -14, "aside": -28, "twist": -10, "prop": [-0.1, 0.1, 1]},
+    "rest": REST,
+    "guard": GUARD,
+    "show left": REST | {"left": [0.25, -0.09, 1.14], "left elbow": [0.1, 1, -0.4]},
+    "show right": REST | {"right": [0.25, 0.09, 1.14], "right elbow": [0.1, -1, -0.4]},
+    "slip left": GUARD | {"left": [0.24, 0.17, 1.16], "lean": 23, "bend": 15, "twist": 14, "down": 0.12},
+    "slip right": GUARD | {"right": [0.24, -0.17, 1.16], "lean": -23, "bend": 15, "twist": -20, "down": 0.12},
+    "uppercut left": GUARD | {"left": [0.40, 0.0, 1.70], "left with": 0, "lean": 4, "bend": 0, "twist": -30, "down": 0.02},
+    "uppercut right": GUARD | {"right": [0.40, 0.0, 1.70], "right with": 0, "lean": -4, "bend": 0, "twist": 28, "down": 0.02},
+    "punch left": GUARD | {"left": [0.80, 0.03, 1.44], "left with": 0, "left elbow": [0, 0.8, -1], "bend": 9, "twist": -36},
+    "punch right": GUARD | {"right": [0.80, -0.03, 1.44], "right with": 0, "right elbow": [0, -0.8, -1], "bend": 9, "twist": 32},
+}
+
+
+def pose_at(p, sec):
+    """The pose of a `body`. `poses` is a list of [second when it is reached, name, how long the way takes (0.28)]."""
+    now = dict(POSES["rest"])
+    for t, name, *way in p.get("poses", []):
+        long = way[0] if way else 0.28
+        k = ease(min(max((sec - t + long) / long, 0), 1))
+        mix = lambda a, b: [mix(x, y) for x, y in zip(a, b)] if isinstance(a, list) else a + (b - a) * k
+        now = {key: mix(v, POSES[name][key]) for key, v in now.items()}
+    return now
+
+
 def shake(sec, seed):
     """Slow drift of a hand, about -1..1. Always the same for the same seed."""
     return sum(w * math.sin(2 * math.pi * hz * sec + seed * (3 + 2 * i)) for i, (hz, w) in enumerate(((0.37, 0.55), (0.83, 0.3), (1.9, 0.15))))
@@ -108,6 +143,8 @@ def frames(scene):
     out, before = [], None
     for i in range(n):
         pos, target = camera_at(cam, i / (n - 1))
+        along = [v * i / (n - 1) for v in (*cam.get("follow", [0, 0]), 0)]  # the camera travels with something that moves
+        pos, target = (tuple(a + b for a, b in zip(q, along)) for q in (pos, target))
         here, speed = pos, math.dist(pos, before) * fps if before else 0
         before = here
         step = cam.get("walk", 0) * min(speed / 0.6, 1) * abs(math.sin(math.pi * 1.7 * i / fps))  # 1.7 steps in a second
@@ -141,7 +178,9 @@ def in_view(pos, aim, point, lens, aspect, sensor=36):
 
 def problems(scene):
     """Mistakes that would cost credits later. Empty list = go."""
-    out = []
+    out = [f"there is no pose called {x[1]}" for p in scene["people"] for x in p.get("poses", []) if x[1] not in POSES]
+    if out:
+        return out
     heroes = [s for s in solids(scene, 1) if s[0] == "hero"]
     if len(heroes) != 1:
         out.append(f"there must be exactly one hero, found {len(heroes)}")

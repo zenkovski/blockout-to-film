@@ -11,6 +11,7 @@ import base64
 import json
 import mimetypes
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -38,13 +39,15 @@ def ratio(scene):
     return min(RATIOS, key=lambda r: abs(RATIOS[r] - w / h))
 
 
-def request(model, scene, res, video, picture=None):
+def request(model, scene, res, video, pictures=()):
     """What we send. The two models use other names for the same things."""
-    text = prompt(scene, picture=bool(picture))
-    names = ("@Video 1", "@Image 1") if model == "seedance" else ("Video 1", "Image 1")
-    body = {"prompt": text.replace("@video1", names[0]).replace("@image1", names[1]), "reference_videos": [video], "duration": scene["seconds"]}
-    if picture:
-        body["reference_images"] = [picture]
+    pictures = list(pictures)
+    text = prompt(scene, picture=bool(pictures))
+    at = "@" if model == "seedance" else ""
+    text = re.sub(r"@(video|image)(\d+)", lambda m: f"{at}{m[1].title()} {m[2]}", text)
+    body = {"prompt": text, "reference_videos": [video], "duration": scene["seconds"]}
+    if pictures:
+        body["reference_images"] = pictures
     if model == "seedance":
         return "seedance-2.5", body | {"resolution": res, "aspect_ratio": ratio(scene), "generate_audio": True, "output_codec": "h264"}
     return "happywan", body | {"resolution": res.upper(), "ratio": ratio(scene), "audio": True, "reference_task_type": "reference"}
@@ -89,7 +92,8 @@ def main():
     grey = out / "blockout.mp4"
     if not grey.exists():
         sys.exit(f"{grey} is missing, run blockout.py first")
-    model, body = request(a.model, scene, a.res, upload(grey, key), upload(a.picture, key) if a.picture else None)
+    files = [Path(a.scene).parent / p["file"] for p in scene["story"].get("pictures", [])] or ([a.picture] if a.picture else [])
+    model, body = request(a.model, scene, a.res, upload(grey, key), [upload(f, key) for f in files])
     job = call(f"{API}/v2/{model}", key, body)["request_id"]
     print(f"job {job}")  # paid from here on: keep this id, the result stays for one hour
     start = time.time()

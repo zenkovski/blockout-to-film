@@ -208,7 +208,11 @@ Prices are from Segmind in December 2026. We did not film the same scene with bo
 - `"cut": true` on a wall or a roof hides it in the view from outside, so you can see into a room.
 - For a camera with more than two points use `"path": [[second, at, aim], ...]` in place of `start` and `end`. `"walk": 1` adds the small steps of a person who carries the camera.
 - A `figure` can also have `"sit": true` (set `z` to the height of the seat) and `"cap": "red"`.
-- `"fly": true` is for birds. They are the only things that may float.
+- `"body": {...}` on a person makes a whole 3D person: `shirt`, `trousers`, `beanie`, `strap`, `bracelet` take a colour, `"beard": true`, `"cast": "left"`. `"prints": {"back": "a.png", "chest": "b.png", "cast": "c.png"}` puts your pictures on the shirt and the cast. `"poses": [[1, "guard", 0.8], [1.5, "slip left"], [2, "uppercut left"]]` says which pose is reached at which second, the third number is how long the way takes. There are `rest`, `guard`, `show`, `slip`, `uppercut` and `punch`, the last four with `left` or `right`, and `hold`, `hold and drink`, `hold and cheer` for somebody with the left hand on a rail. `"holds": {"right": {"picture": "bottle.png", "tall": 0.35, "profile": [...]}}` puts a bottle made from one photo into the hand. `turn` works too.
+- `"shape"` on a box: `cross`, `stone`, `angel`, `tree`, `puddle`, `wheel`, `arch`, `house` or `dome`. `"lean": 8` lets a cross or a stone lean.
+- `"pictures": [{"file": "front.jpg", "shows": "the person from the front"}]` in `story` sends more than one picture to the video model. Paths start at the scene file.
+- `"follow": [0, 45]` in `camera` lets the camera travel with a car that has the same `move`. `"ground": 260` makes the floor bigger.
+- `"fly": true` is for birds and for parts of a car. They are the only things that may float.
 - `"text"` in `story` is the one text you want to see in the shot, for example on a cap.
 - `overview` is the camera for the view from outside. `story` is the text for the prompt. Copy both from an example.
 
