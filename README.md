@@ -312,6 +312,10 @@ It also warns, without stopping, about a view that turns too fast, a face that i
 People, cars and trains that move are checked along their whole way. The camera starts and stops softly, unless you set `steady`.
 
 ## More small examples
+**Tunnel.** The camera races backwards out of a tunnel, and the tunnel turns out to be a model on a table. How to use the trick: [docs/look-and-edit.md](docs/look-and-edit.md)
+
+![Out of the tunnel](docs/tunnel.webp)
+
 **Bakery.** The camera goes in through the door and over the counter. **Market.** It slides sideways and lamp posts fly past. **Square.** It starts at the face and rises until the person is small. All three are in [`scenes`](scenes).
 
 ![Bakery](docs/bakery.gif)

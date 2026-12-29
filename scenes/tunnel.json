@@ -1,0 +1,44 @@
+{
+  "seconds": 7,
+  "move": "pass-through movement",
+  "ground": 30,
+  "boxes": [
+    { "name": "table", "at": [0, 2.2], "size": [1.4, 4.6, 1.1], "color": "dark" },
+    { "name": "track", "at": [0, 2.2], "size": [0.8, 4.4, 0.05], "z": 1.1, "color": "grey" },
+    { "name": "left wall", "at": [-0.35, 2.2], "size": [0.1, 4.4, 0.6], "z": 1.15, "color": "light" },
+    { "name": "right wall", "at": [0.35, 2.2], "size": [0.1, 4.4, 0.6], "z": 1.15, "color": "light" },
+    { "name": "roof", "at": [0, 2.2], "size": [0.8, 4.4, 0.05], "z": 1.75, "color": "grey" },
+    { "name": "lamp", "at": [0, 0.3], "size": [0.12, 0.2, 0.02], "z": 1.73, "color": "lamp", "copies": 9, "step": [0, 0.48] },
+    { "name": "train", "at": [0, 3.9], "size": [0.42, 0.7, 0.42], "z": 1.15, "color": "blue", "move": [0, -2.9] },
+    { "name": "shelf", "at": [2.9, 2.6], "size": [0.5, 2.6, 2.2], "color": "dark" },
+    { "name": "back wall", "at": [0, 5.6], "size": [9, 0.2, 3.2], "color": "grey" }
+  ],
+  "people": [
+    { "at": [0.95, -0.55], "look": [-0.7, -2.6], "hero": true, "figure": true, "as": "a model maker in a yellow jumper" }
+  ],
+  "camera": {
+    "lens": 24,
+    "path": [
+      [0, [0, 2.4, 1.42], [0, 5, 1.42]],
+      [1.6, [0, 1.0, 1.42], [0, 5, 1.42]],
+      [2.6, [0, -0.5, 1.44], [0, 3, 1.42]],
+      [4.2, [-0.5, -1.9, 1.6], [0.2, 0.6, 1.42]],
+      [7, [-1.0, -3.0, 1.75], [0.35, 0, 1.35]]
+    ],
+    "roll": [[0, -50], [2.2, -25], [4.2, 0]]
+  },
+  "overview": { "at": [-5.5, -5.5, 4.6], "aim": [0, 0.8, 1.1] },
+  "story": {
+    "place": "a dark workshop with a long model of a metro tunnel on a table",
+    "light": "small white lamps inside the tunnel, the workshop outside is dark with one warm lamp from the side, 24 mm lens, fine film grain",
+    "hero": "a model maker in a yellow jumper",
+    "means": {
+      "long box with walls and lamps": "a model of a concrete metro tunnel, lit from inside",
+      "blue box": "a small blue metro train that drives out of the tunnel",
+      "dark box under the tunnel": "a heavy workbench",
+      "dark box at the side": "a shelf with tools"
+    },
+    "action": "pass-through movement: the camera races backwards out of the tunnel, leans and straightens, and shows that the tunnel is only a model. The model maker looks at the lens.",
+    "sound": "a metro train, loud in the tunnel, then suddenly small and far away in a quiet room."
+  }
+}

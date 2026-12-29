@@ -13,6 +13,8 @@ New to all this? [Start here](../START.md) · [Začni tady (česky)](../START.cs
 | move cars, people, smoke | [6. Motion](#6-motion) |
 | let an AI video model follow my motion | [7. Motion control with AI](#7-motion-control-with-ai) |
 | render without waiting for days | [8. Render](#8-render) |
+| make it look like cinema: composition, light, effects | [Look and edit](look-and-edit.md) |
+| learn Blender from good videos | [Tutorials](look-and-edit.md#9-tutorials-worth-your-time) |
 | cut, add music and effects | [9. Edit and sound](#9-edit-and-sound) |
 | know why it looks wrong | [10. What is wrong with my picture?](#10-what-is-wrong-with-my-picture) |
 
@@ -119,6 +121,8 @@ You can say it in normal words. [pick-a-shot.md](pick-a-shot.md) turns "I want t
 
 - **Always start with the grey scene:** `blockout.py` checks if the camera goes through a wall or too fast.
 - Tie the camera to the hero, not to the ground, when the hero moves.
+- Choose the composition first: [ten of them in one table](look-and-edit.md#1-composition).
+- Surprise with size: [out of a tunnel that is only a model](look-and-edit.md#5-a-camera-that-surprises).
 - One move for one shot. Soft start, soft stop, or cut while it moves.
 - Go on in the same direction in the next shot.
 - Lens: 24 to 28 mm close and wild, 35 to 50 mm normal, 85 mm and longer calm and expensive.
@@ -145,6 +149,7 @@ Seen a shot you like? `python reference.py clip.mp4` reads its camera. Take the 
 - Make them smaller than you think.
 
 **People**
+- Crowds: [free add-on and what to avoid](look-and-edit.md#8-crowds).
 - Close people are the hardest part. Film them with a video model, or keep them far away, dark or from behind.
 - Use recorded movement. Check who owns it: dances taken out of games are not free.
 - In a grey scene `"poses"` and `"arms"` are enough to plan the timing, see the [scene options](../README.md#scene-file-all-options).
@@ -184,7 +189,8 @@ A video model can take the movement from a grey video and draw the rest. That is
 - `python beats.py song.mp3 --shots 4 4 2 2` gives cuts on the beat.
 - Long shots at the start, shorter ones when the drums come. Let one shot breathe before the end.
 - For a loop, the last picture has to meet the first one.
-- Two or three effects in the whole film are enough. No fake zoom, no shake.
+- Calm film: two or three effects in all, no fake zoom, no shake. Hard sport edit: many effects, each on a beat. [Both styles and a list of effects](look-and-edit.md#6-the-edit)
+- Free pages for effects: [makingitmove.xyz](https://makingitmove.xyz/) and [geometric-art.com](https://geometric-art.com).
 - **Lens look at the end:** a weak glow around bright lamps, corners a little darker, a very fine grain, the smallest bend of the picture. Then take half of it. Our first tries had too much of it.
 - One real recording for the engine. Music you do not own is only for private tests.
 - `python check_film.py film.mp4` finds frozen pictures, jerks and loud sound.
@@ -230,6 +236,7 @@ Tell me the time and the price at home, in the cloud and with a video model. Wai
 
 ## All chapters
 - [Build a scene](build-a-scene.md): how our worlds were made
+- [Look and edit](look-and-edit.md): composition, light, sky, effects, tutorials
 - [Car film](car-film.md): paint, drift, speed ramps, costs
 - [Product film](product-film.md): bottles, labels, drops
 - [Pick a shot](pick-a-shot.md) and [all camera moves](camera-moves.md)
