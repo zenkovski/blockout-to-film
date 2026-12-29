@@ -186,7 +186,9 @@ A video model likes to change small text. For a bottle, a can or a box we render
 ## A realistic car
 A car has the same problem: the shape, the wheels and the plate must stay the same in every shot. Paint, light, camera, speed ramps, prices and what went wrong: [docs/car-film.md](docs/car-film.md)
 
-![Four frames from our car films: snow, spring, water, garage](docs/car-film.jpg)
+[![Left: the scene in Blender. Right: the finished Porsche film](docs/porsche.webp)](https://github.com/zenkovski/blockout-to-film/releases/tag/porsche-film)
+
+*Left: the scene in Blender. Right: the finished film, same camera. [Both videos in full quality](https://github.com/zenkovski/blockout-to-film/releases/tag/porsche-film). Car model: ["Porsche 911 GT3 2022"](https://sketchfab.com/3d-models/porsche-911-gt3-2022-39df8be273464c6980171f5758bfde97) by kevin (sohyalebret), CC BY 4.0, changed. [All authors](docs/build-a-scene.md).*
 
 ## Build your own world
 How our scenes were made, where to get free models and what we learned: **[docs/build-a-scene.md](docs/build-a-scene.md)**
