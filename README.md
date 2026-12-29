@@ -21,13 +21,14 @@ A mistake in the grey version costs nothing. The same mistake in a finished AI v
 | 3. Write the prompt from the same file | `prompt.py` | free |
 | 4. Film it | `film.py` with HappyWan or Seedance 2.5 | about $0.50 to $1.30 |
 | 5. Make it 4K with film grain | `upscale.sh` with Topaz Video AI | free if you own Topaz |
-| 6. Show before and after | `compare.py`, `montage.py` | free |
+| 6. Check the film for frozen pictures, jerks and loudness | `check_film.py` | free |
+| 7. Show before and after, or how it was built | `compare.py`, `montage.py`, `buildup.py` | free |
 
 ## What you need
 - [Blender](https://www.blender.org/download/) 5 and Python 3.10 or newer. This is enough for steps 1 to 3.
 - For step 4: a video model that takes a reference video. You can use [Higgsfield](https://higgsfield.ai?fpr=lukas-3bb8fc): upload the grey video there and paste the prompt from step 3. This is a referral link, so I may get a reward if you sign up through it.
 - If you want to film from the command line with `film.py` instead: a Segmind key in the environment variable `SEGMIND_API_KEY`. Our shots and prices below were made this way.
-- For steps 5 and 6: ffmpeg, an NVIDIA card, `pip install numpy pillow`, and Topaz Video AI on Windows for the 4K step.
+- For steps 5 to 7: ffmpeg, an NVIDIA card (only for `upscale.sh` and `montage.py`), `pip install numpy pillow`, and Topaz Video AI on Windows for the 4K step.
 
 ## Give it to your AI agent
 You do not have to read all of this. Send this to an agent that can run programs on your computer, for example Claude Code:
@@ -80,6 +81,8 @@ Render it:
 blender -b --factory-startup --python blockout.py -- scenes/desert.json
 ```
 On Windows, `blender` is `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"`. The files land in `out/desert/`.
+
+Add `--candy` at the end and you also get `candy.mp4`: the same shot with a pastel colour on every part. It is the look many Blender artists show before the finished film.
 
 Do you want to see it being built? This opens Blender and adds the pieces one by one:
 ```
@@ -172,6 +175,31 @@ For shots like these use `"body"`, `"poses"` and `"pictures"`, see the options b
 
 Prices are from Segmind in December 2026. We did not film the same scene with both, so this is not a contest.
 
+## A product with an exact label
+A video model likes to change small text. For a bottle, a can or a box we render everything in Blender instead: glass, drops, label and light. How to do it, with the numbers that worked: [docs/product-film.md](docs/product-film.md)
+
+## A realistic car
+A car has the same problem: the shape, the wheels and the plate must stay the same in every shot. Paint, light, camera, speed ramps, prices and what went wrong: [docs/car-film.md](docs/car-film.md)
+
+![Four frames from our car films: snow, spring, water, garage](docs/car-film.jpg)
+
+## Show how it was built
+```
+blender -b --factory-startup --python buildup.py -- scenes/desert.json
+blender -b --factory-startup --python buildup.py -- car.glb
+```
+With a scene, the boxes drop in, the camera flies its path and then you see its shot. Run `blockout.py` first. With any `.glb` model, all its parts fly together. Add `--tall` for 1080x1920.
+
+![A car comes together from 123 parts, then the desert scene is built](docs/buildup.webp)
+
+*Car model: ["Bmw M4 F82"](https://sketchfab.com/3d-models/bmw-m4-f82-5d392c37794441d19c65fb1a5acbb19e) by 3D Cars Studio, CC BY 4.0, colours changed.*
+
+## Cut on the beat
+```
+python beats.py song.mp3 --start 11.8 --shots 4 4 2 2 1 1
+```
+You say how many beats each shot lasts, it says at which second to cut. It needs a song with one steady tempo and may name half or double of the tempo you feel. If so, set `--bpm`.
+
 ## Camera moves
 65 moves, each with a small film and a setting you can copy, 17 looks (lens, sensor and light) and 26 tricks: **[docs/camera-moves.md](docs/camera-moves.md)**
 
@@ -202,6 +230,11 @@ It finds the cuts, makes a sheet of pictures and says how the picture moves in e
 python reference.py out/desert/blockout.mp4 out/desert/film.mp4
 ```
 This compares the movement in the grey plan with the movement in the finished film. Our desert shot went in the planned direction in 20 of 20 steps. It measures only the movement of the picture, so look at faces, hands and signs yourself.
+```
+python check_film.py film.mp4
+python compare.py --beside both.mp4 out/desert/blockout.mp4 out/desert/film.mp4
+```
+The first one looks for frozen pictures, flashes, jerks and sound that is too loud. An effect you made on purpose can show up too. The second one puts the plan and the film next to each other.
 
 ## Scene file: all options
 ```json
@@ -265,7 +298,7 @@ People, cars and trains that move are checked along their whole way. The camera 
 ![Bakery](docs/bakery.gif)
 
 ## Tests
-`python -m unittest discover tests` checks the maths, the scenes, the prices against our real bills and the edit list. `film.py` was put together from the script that made these shots. The tests do not send anything, so the first paid run of `film.py` itself is yours.
+`python -m unittest discover tests` checks the maths, the scenes, the prices against our real bills, the edit list, the beat finder and the film check. `film.py` was put together from the script that made these shots. The tests do not send anything, so the first paid run of `film.py` itself is yours.
 
 ## Credit
 I learned the idea of a grey blockout with a yellow hero from the guide *Seedance 2.6 + Blender + Claude* by zadonsky00 for Higgsfield. The list of camera move names comes from [aicameramovements.com](https://aicameramovements.com/). The code, scenes, pictures and text here are my own. The Higgsfield link above is a referral link. Apart from that, this project is not connected with Higgsfield, ByteDance or Blender.
