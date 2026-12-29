@@ -186,6 +186,13 @@ A car has the same problem: the shape, the wheels and the plate must stay the sa
 
 ![Four frames from our car films: snow, spring, water, garage](docs/car-film.jpg)
 
+## Build your own world
+How our scenes were made, where to get free models and what we learned: **[docs/build-a-scene.md](docs/build-a-scene.md)**
+
+![Three worlds: from outside, through the camera, finished](docs/worlds.jpg)
+
+`python assets.py find tree` searches the free models, grounds and skies of [Poly Haven](https://polyhaven.com), `python assets.py get boulder_01` downloads one and writes down where it came from.
+
 ## Show how it was built
 ```
 blender -b --factory-startup --python buildup.py -- scenes/desert.json

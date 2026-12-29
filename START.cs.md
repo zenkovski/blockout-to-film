@@ -41,6 +41,23 @@ Agent ti nabídne dvě cesty:
 
 Začni s Blenderem.
 
+## Odkud vzít auta, stromy a domy
+Nemusíš nic modelovat. Spousta věcí je zdarma a agent je najde za tebe:
+- [Poly Haven](https://polyhaven.com): stromy, kameny, zem, nebe. Můžeš je použít na cokoliv.
+- [Sketchfab](https://sketchfab.com): auta, domy, zvířata. U každého modelu se podívej na licenci. „CC BY“ znamená, že musíš uvést autora.
+
+**Jak jsme stavěli scény my:**
+1. Hlavní věc doprostřed, třeba auto.
+2. Zem a cesta. Pak věci blízko, dál a úplně vzadu.
+3. Kamera a pohyb v jednoduchém náhledu.
+4. Nakonec světlo, nebe a trochu mlhy.
+
+**Náš trik:** vezmi obyčejnou věc a udělej ji obrovskou. Houbu, šachovou figurku nebo měsíc.
+
+![Zvenku, přes kameru, hotovo](docs/worlds.jpg)
+
+Celý návod je anglicky, agent ti ho přeloží: [docs/build-a-scene.md](docs/build-a-scene.md)
+
 ## Když je tvůj počítač pomalý
 Video má 24 obrázků za sekundu. Počítač je počítá jeden po druhém, a to se jmenuje **render**. Můžeš si na to půjčit rychlé počítače přes internet, například u [Modal](https://modal.com).
 
