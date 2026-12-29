@@ -43,8 +43,8 @@ Začni s Blenderem.
 
 ## Odkud vzít auta, stromy a domy
 Nemusíš nic modelovat. Spousta věcí je zdarma a agent je najde za tebe:
-- [Poly Haven](https://polyhaven.com): stromy, kameny, zem, nebe. Můžeš je použít na cokoliv.
-- [Sketchfab](https://sketchfab.com): auta, domy, zvířata. U každého modelu se podívej na licenci. „CC BY“ znamená, že musíš uvést autora.
+- **[Sketchfab](https://sketchfab.com) je nejlepší na hlavní věc:** auta, domy, zvířata. Zapni filtr „Downloadable“. Účet je zdarma. U každého modelu se podívej na licenci. „CC BY“ znamená, že musíš uvést autora.
+- [Poly Haven](https://polyhaven.com) je nejlepší na všechno okolo: stromy, kameny, zem, nebe. Můžeš to použít na cokoliv.
 
 **Jak jsme stavěli scény my:**
 1. Hlavní věc doprostřed, třeba auto.
@@ -56,7 +56,7 @@ Nemusíš nic modelovat. Spousta věcí je zdarma a agent je najde za tebe:
 
 ![Zvenku, přes kameru, hotovo](docs/worlds.jpg)
 
-Celý návod je anglicky, agent ti ho přeloží: [docs/build-a-scene.md](docs/build-a-scene.md)
+**Všechno na jednom místě je v [3D bibli](docs/bible.md):** modely, prostředí, světlo, kamera, pohyb, AI video, render, střih. Je anglicky. Napiš agentovi: „Vysvětli mi z docs/bible.md, jak udělat …“
 
 ## Když je tvůj počítač pomalý
 Video má 24 obrázků za sekundu. Počítač je počítá jeden po druhém, a to se jmenuje **render**. Můžeš si na to půjčit rychlé počítače přes internet, například u [Modal](https://modal.com).

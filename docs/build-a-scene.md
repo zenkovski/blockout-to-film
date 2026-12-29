@@ -1,5 +1,7 @@
 # How our scenes were built, and how to make your own
 
+*A chapter of the [3D bible](bible.md).*
+
 You do not have to model anything. We take finished free things, put them in the right place and spend the time on camera and light. Your AI agent can do every step here.
 
 ![Three worlds: seen from outside, through the camera, finished](worlds.jpg)
@@ -20,13 +22,13 @@ You do not have to model anything. We take finished free things, put them in the
 ## Where to get things for free
 | Place | What | Licence |
 |---|---|---|
-| [Poly Haven](https://polyhaven.com) | trees, rocks, plants, ground, skies | CC0: use it for anything |
-| [Sketchfab](https://sketchfab.com) | cars, buildings, animals. Filter by "Downloadable" | look at every model. CC BY means you must name the author |
+| **[Sketchfab](https://sketchfab.com)** | **the best place for the hero:** cars, buildings, animals. Filter by "Downloadable". Free account | look at every model. CC BY means you must name the author |
+| [Poly Haven](https://polyhaven.com) | the best place for everything around it: trees, rocks, plants, ground, skies | CC0: use it for anything |
 | [Objaverse](https://huggingface.co/datasets/allenai/objaverse) | many of the free Sketchfab models, without an account | the licence of every model is in the list |
 | [ambientCG](https://ambientcg.com) | ground and materials | CC0 |
 | [freesound](https://freesound.org) | real sounds, for example engines | look at every sound |
 
-The agent can search the first one by itself:
+The agent can search Poly Haven by itself:
 ```
 python assets.py find tree
 python assets.py get boulder_01

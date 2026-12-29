@@ -38,7 +38,9 @@ First you get a simple grey video made of boxes. That is right: it only tests th
 Start with Blender.
 
 ## Where do cars, trees and houses come from?
-You do not have to make them. There are free ones, and the agent finds them for you. How we built our scenes: [docs/build-a-scene.md](docs/build-a-scene.md)
+You do not have to make them. There are free ones, and the agent finds them for you. [Sketchfab](https://sketchfab.com) is the best place for cars and buildings, [Poly Haven](https://polyhaven.com) for trees, ground and sky.
+
+Everything we know is in the **[3D bible](docs/bible.md)**.
 
 ## If your computer is slow
 A video has 24 pictures in a second. The computer works them out one by one, which is called **rendering**. You can rent fast computers for it, for example at [Modal](https://modal.com).

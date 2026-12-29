@@ -10,6 +10,8 @@ Build a scene from grey boxes in Blender. Let an AI video model turn it into a r
 
 **New to this? [Start here](START.md) · [Začni tady (česky)](START.cs.md).** You send one message to an AI agent. It installs Blender and builds the shot with you.
 
+**Want to know everything? [The 3D bible](docs/bible.md):** models, environments, light, camera, motion, AI video, render, edit, and what to do when it looks wrong.
+
 ## Why
 Words are a weak way to describe a camera. "Slow tracking shot" has no start point, no height and no speed, so every try comes out different. A plain grey video has all of it. The model only has to dress it up.
 

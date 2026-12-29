@@ -2,6 +2,8 @@
 
 Somebody gave you this repo because they want a film shot with an exact camera move. You build a grey scene in Blender from a JSON file. A video model then turns the grey video into a real shot. The user does not have to know Blender.
 
+The whole knowledge is in [docs/bible.md](docs/bible.md), sorted by question. Read the chapter you need before you build, and look at "What is wrong with my picture?" before you show a picture.
+
 ## If the user is a beginner
 Many users never opened Blender. Speak their language, use short sentences and explain a new word once. Ask one question at a time. Do the work yourself and never send them to a terminal, unless a login needs them.
 
