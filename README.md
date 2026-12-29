@@ -8,6 +8,8 @@ Build a scene from grey boxes in Blender. Let an AI video model turn it into a r
 
 *40 seconds, six shots, with music. GitHub does not play it with sound, so [download the video](https://github.com/zenkovski/blockout-to-film/raw/main/docs/reel.mp4) to hear it.*
 
+**New to this? [Start here](START.md) · [Začni tady (česky)](START.cs.md).** You send one message to an AI agent. It installs Blender and builds the shot with you.
+
 ## Why
 Words are a weak way to describe a camera. "Slow tracking shot" has no start point, no height and no speed, so every try comes out different. A plain grey video has all of it. The model only has to dress it up.
 
@@ -16,6 +18,7 @@ A mistake in the grey version costs nothing. The same mistake in a finished AI v
 ## The way from idea to film
 | Step | Tool | Cost |
 |---|---|---|
+| 0. See what is missing on your computer | `doctor.py` | free |
 | 1. Describe the place in a JSON file | you, or an AI agent such as Claude Code | free |
 | 2. Check it, build it, render the grey video | `blockout.py` in Blender | free |
 | 3. Write the prompt from the same file | `prompt.py` | free |
@@ -218,6 +221,13 @@ You do not know the names? Say what the shot should feel like. [docs/pick-a-shot
 | **Angle** | dutch angle, dutch roll, barrel roll, overhead, overhead spin, worm's-eye, high angle, over the shoulder |
 | **Focus** | rack focus to the hero, rack focus away, shallow close-up |
 | **Speed** | speed ramp |
+
+## Your computer or the cloud
+```
+python cloud.py out/desert/real.blend 1-240 --home
+python cloud.py out/desert/real.blend 1-240 --cards 5
+```
+The first line renders one picture at home and says how long all of them need. The second one shows the price on rented cards at [Modal](https://modal.com) and sends nothing until you add `--yes`. It is only for finished Cycles scenes, the grey video is quick at home. It stops at $5 for a run unless you change it, and it has a hard limit of $25 for a month, below the free $30.
 
 ## Copy the camera of a clip you like
 ```

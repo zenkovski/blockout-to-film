@@ -57,7 +57,7 @@ We tried both for the mountain shot. The video model cost less ($1.26 for 15 s a
 - Many cards at once: work out everything random (the direction of the sun, places of trees) **before** the render and save it to a file. We did not, and the light jumped in the middle of a shot.
 - On a laptop card with 6 GB run one Blender at a time.
 
-What it cost on rented cards (Modal, 1080 x 1920):
+What it cost on rented cards (Modal, 1080 x 1920). [`cloud.py`](../cloud.py) does this for your own scene:
 
 | Film | Pictures | Cards | Time | Price |
 |---|---|---|---|---|
