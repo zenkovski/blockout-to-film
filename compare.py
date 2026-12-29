@@ -1,6 +1,7 @@
 """Grey video and finished video in one picture, with a line that slides between them.
 
 python compare.py out/slider.mp4 out/fuel out/station
+python compare.py --beside out/both.mp4 out/fuel/blockout.mp4 out/fuel/film.mp4   both next to each other, any size
 
 Each folder needs blockout.mp4 and film.mp4. Needs ffmpeg, numpy and pillow.
 """
@@ -42,6 +43,14 @@ def label(frame, text, right, bottom):
     return np.array(im)
 
 
+def beside(out, grey, film):
+    """Left grey, right finished, as tall and as fast as the finished one. Sound from the finished one."""
+    size = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=height,avg_frame_rate", "-of", "csv=p=0", film], capture_output=True, text=True, check=True).stdout.strip()
+    h, fps = size.split(",")[:2]
+    fit = f"fps={fps},scale=-2:{int(h) // 2 * 2}:flags=lanczos,setsar=1,format=yuv420p"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", grey, "-i", film, "-filter_complex", f"[0:v]{fit}[a];[1:v]{fit}[b];[a][b]hstack=shortest=1[v]", "-map", "[v]", "-map", "1:a?", "-c:v", "libx264", "-crf", "17", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], check=True)
+
+
 def main(out, folders):
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-"]
     clips = [(frames(Path(f) / "blockout.mp4"), frames(Path(f) / "film.mp4")) for f in folders]
@@ -68,4 +77,9 @@ def main(out, folders):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2:])
+    if len(sys.argv) == 5 and sys.argv[1] == "--beside":
+        beside(*sys.argv[2:])
+    elif len(sys.argv) > 2 and not sys.argv[1].startswith("-"):
+        main(sys.argv[1], sys.argv[2:])
+    else:
+        sys.exit(__doc__)
