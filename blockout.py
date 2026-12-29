@@ -1,6 +1,8 @@
 """Builds the grey scene in Blender, checks it and renders it.
 
 blender -b --factory-startup --python blockout.py -- scenes/market.json
+
+Add --candy for a second video in pastel colours. It is for showing, the video model gets the grey one.
 """
 import math
 import sys
@@ -16,6 +18,7 @@ import shapes  # noqa: E402
 from scene import PERSON_H, PERSON_R, SIT_H, arms_at, focus_at, frames, lamp_on, lens_at, load, problems, roll_at, sensor_of, solids, turn_at, warnings  # noqa: E402
 
 COLORS = {"grey": (0.6, 0.6, 0.6), "dark": (0.2, 0.2, 0.2), "light": (0.92, 0.92, 0.92), "yellow": (1.0, 0.68, 0.02), "blue": (0.05, 0.16, 0.6), "red": (0.72, 0.06, 0.05), "orange": (1.0, 0.32, 0.03), "lamp": (1, 1, 1), "off": (0.1, 0.1, 0.1), "floor": (0.38, 0.38, 0.38), "face": (0.97, 0.94, 0.88), "black": (0.012, 0.012, 0.012), "coal": (0.045, 0.045, 0.05), "brick": (0.42, 0.12, 0.06), "sand": (0.5, 0.42, 0.28), "navy": (0.012, 0.02, 0.05), "green": (0.12, 0.85, 0.05), "gold": (0.7, 0.42, 0.08)}
+CANDY = [(0.80, 0.38, 0.55), (0.36, 0.72, 0.56), (0.50, 0.45, 0.88), (0.90, 0.66, 0.34), (0.32, 0.62, 0.80), (0.84, 0.46, 0.38)]
 
 
 def paint(obj, color):
@@ -186,6 +189,14 @@ def cut_open(scene):
     return [o for o in bpy.data.objects if any(b.get("cut") and (o.name == b["name"] or o.name.startswith(b["name"] + " ")) for b in scene["boxes"])]
 
 
+def candy(scene_shading):
+    """Every part gets its own pastel colour, like the Random colour view in Blender. The floor stays dark."""
+    scene_shading.color_type = "OBJECT"
+    things = sorted((o for o in bpy.data.objects if o.type == "MESH"), key=lambda o: o.name)
+    for i, o in enumerate(things):
+        o.color = (0.10, 0.22, 0.24, 1) if o.name == "floor" else (*CANDY[i * 5 % 6 if i % 2 else i % 6], 1)
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
     file = Path(args[0]).resolve()
@@ -276,6 +287,10 @@ def main():
     r.use_file_extension = False
     r.filepath = str(out / "blockout.mp4")
     bpy.ops.render.render(animation=True)
+    if "--candy" in args:
+        candy(shade)
+        r.filepath = str(out / "candy.mp4")
+        bpy.ops.render.render(animation=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(out / "scene.blend"))
     print(f"DONE: {out} ({scene['seconds']} s, {len(path)} frames)")
 
